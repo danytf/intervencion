@@ -1014,10 +1014,7 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
       <button type="button" class="icon-btn" onclick="abrirAyuda(this)" aria-label="Abrir ayuda de esta sección"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></button>
       <button type="button" class="icon-btn" id="hdrMenuBtn" onclick="toggleHdrMenu()" aria-label="Más acciones" aria-haspopup="true" aria-expanded="false" aria-controls="hdrDropdown"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <div class="hdr-dropdown" id="hdrDropdown">
-        <button type="button" class="hdr-drop-item" onclick="cerrarHdrMenu();nuevaSesion()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="hdr-drop-label">Nueva sesión de este captador/a</span></button>
-        <button type="button" class="hdr-drop-item" onclick="cerrarHdrMenu();nuevaFicha()"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span class="hdr-drop-label">Nuevo captador/a</span></button>
         <button type="button" class="hdr-drop-item" onclick="cerrarHdrMenu();descartarCambios()"><svg class="ic" aria-hidden="true"><use href="#i-x-circle"/></svg><span class="hdr-drop-label">Descartar cambios sin guardar</span></button>
-        <button type="button" class="hdr-drop-item" onclick="cerrarHdrMenu();abrirHistorial()"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="hdr-drop-label">Historial</span><span class="hdr-drop-badge" id="fichaCount">0</span></button>
         <div class="hdr-drop-sep"></div>
         <button type="button" class="hdr-drop-item" onclick="cerrarHdrMenu();abrirAyuda(document.getElementById('hdrMenuBtn'), true)"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span class="hdr-drop-label">Ayuda general</span></button>
         <button type="button" class="hdr-drop-item" onclick="cerrarHdrMenu();abrirRecursosDesdeMenu()"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="hdr-drop-label">Recursos</span></button>
@@ -1773,7 +1770,7 @@ function anadirNipA(x) {
   const ahora = new Date().toISOString();
   invalidarCache();
   if (!salvarFichas(cargarFichas().map(f => claveIdentidad(f) === clave ? { ...f, nip, _editedAt: ahora } : f))) return;
-  actualizarContador(); try{ renderHistorialTab(); }catch(e){} populateEvoSelect(); renderDashboard();
+  try{ renderHistorialTab(); }catch(e){} populateEvoSelect(); renderDashboard();
   autoguardar();
   toast('NIP añadido a ' + (n === 1 ? '1 sesión' : n + ' sesiones') + ' de "' + g.nombre + '": ahora forman un solo historial.');
 }
@@ -3042,7 +3039,7 @@ window.addEventListener('storage', function(e) {
     if (!ahora) toast('Esta sesión se ha eliminado en otra pestaña. Si la guardas aquí, se guardará como sesión nueva.', {tono:'warn', ms:6000});
     else if (JSON.stringify(ahora) !== antes) toast('Esta sesión se ha modificado en otra pestaña. Si la guardas aquí, prevalecerán los cambios de esta pestaña.', {tono:'warn', ms:6000});
   }
-  try{ actualizarContador(); actualizarModoSesion(); }catch(err){}
+  try{ actualizarModoSesion(); }catch(err){}
   try{ renderHistorialTab(); renderDashboard(); populateEvoSelect(); }catch(err){}
   try{ renderRiesgoCard(); renderSemaforo(); renderLMI(); renderDiagnostico(); }catch(err){}
 });
@@ -3294,7 +3291,6 @@ function guardarFicha() {
   }
   if (!salvarFichas(fichas)) return;   // sin guardar: no se confirma nada y el formulario conserva lo escrito
   AppState.lastLoadedId = data._id;
-  actualizarContador();
   marcarGuardado(msg);
   if (avisoLectura) toast(avisoLectura, {tono:'warn', ms:6000});
   actualizarModoSesion();
@@ -3311,10 +3307,10 @@ function eliminarFicha(id) {
   const eraCargada = AppState.lastLoadedId === id;   // al deshacer, el formulario vuelve a quedar vinculado a ella
   invalidarCache();
   if (!salvarFichas(cargarFichas().filter(f => f._id !== id), 'eliminacion')) {
-    actualizarContador(); try{renderHistorialTab();}catch(e){}
+    try{renderHistorialTab();}catch(e){}
     return;
   }
-  actualizarContador(); try{renderHistorialTab();}catch(e){}
+  try{renderHistorialTab();}catch(e){}
   populateEvoSelect(); renderDashboard(); actualizarModoSesion();
   mostrarUndoToast('Sesión eliminada', () => {
     invalidarCache();
@@ -3323,7 +3319,7 @@ function eliminarFicha(id) {
     invalidarCache();
     if (!salvarFichas(fichasActuales)) return;
     if (eraCargada) AppState.lastLoadedId = id;
-    actualizarContador(); try{renderHistorialTab();}catch(e){}
+    try{renderHistorialTab();}catch(e){}
     populateEvoSelect(); renderDashboard(); actualizarModoSesion();
   });
 }
@@ -3415,7 +3411,6 @@ function nuevaSesionDe(id) {
   CAMPOS_IDENTIDAD.forEach(k => { const el = document.getElementById('d_'+k); if (el) el.value = f[k] || ''; });
   nuevaSesion(true);
 }
-function actualizarContador() { document.getElementById('fichaCount').textContent=cargarFichas().length; }
 
 // Áreas de texto: crecen con lo escrito hasta 10 líneas y a partir de ahí tienen scroll interno.
 // Así nunca queda una línea cortada a medias ni una entrada larga se convierte en una pared de texto.
@@ -3475,10 +3470,6 @@ function miniBar(val) {
 }
 
 // ── HISTORIAL (Equipo › Historial: único lugar para recuperar sesiones) ──
-function abrirHistorial() {
-  goTab(4);
-  switchSubtab('historial');
-}
 function verEvolucion(clave) {
   goTab(4);
   switchSubtab('evolucion');
@@ -6098,7 +6089,7 @@ function importarJSON(input) {
         try{ renderHistorialTab(); }catch(e){}
         return;
       }
-      actualizarContador(); actualizarModoSesion();
+      actualizarModoSesion();
       try{ renderHistorialTab(); }catch(e){} populateEvoSelect(); renderDashboard();
       resultEl.className = 'json-import-result ok';
       const noActualizadas = actualizables.length - actualizadas;
@@ -7665,7 +7656,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       '<optgroup label="Técnica">' + TECNICA_VARS.map((v, i) => '<option value="t_' + i + '">' + esc(v) + '</option>').join('') + '</optgroup>' +
       '<optgroup label="Hábitos">' + HABITOS_VARS.map((v, i) => '<option value="h_' + i + '">' + esc(v) + '</option>').join('') + '</optgroup>'; }   // recuento «0 de N evaluadas» desde el principio
   buildFases();
-  actualizarContador();
   // Asíncrono: fija el id de la pestaña y ofrece recuperar un borrador. Si algo falla, la pestaña sigue teniendo borrador
   iniciarBorrador().catch(() => { if (!_pestanaId) _pestanaId = nuevoIdPestana(); if (_borradorPendiente) guardarBorrador(); });
   if(!document.getElementById('d_fecha').value) document.getElementById('d_fecha').value=aISO(new Date());
