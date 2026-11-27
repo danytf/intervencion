@@ -1502,6 +1502,13 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
     <button type="button" class="btn-close" onclick="cerrarJsonModal()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Cerrar</button>
   </div></div>
   <div class="screen-body"><div class="screen-body-inner">
+    <div class="notice" data-tone="bad" id="jsonDanado" hidden style="margin-bottom:20px;flex-direction:column;align-items:stretch">
+      <div id="jsonDanadoTxt"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="descargarDanado()">Descargar lo guardado</button>
+        <button type="button" class="btn btn-quiet btn-sm" onclick="empezarDeCero()">Empezar de cero</button>
+      </div>
+    </div>
     <div class="seg" role="group" aria-label="Acción">
       <button type="button" class="seg-btn json-tab active" id="jtab-export" onclick="switchJsonTab('export')" aria-pressed="true">Exportar</button>
       <button type="button" class="seg-btn json-tab" id="jtab-import" onclick="switchJsonTab('import')" aria-pressed="false">Importar</button>
@@ -1902,8 +1909,8 @@ const AVISOS_ALMACEN = {
   escritura: 'No se ha podido guardar: el almacenamiento del navegador no está disponible o está lleno. Los cambios siguen en pantalla, pero NO se han guardado.',
   eliminacion: 'No se ha podido eliminar: el almacenamiento del navegador no está disponible. No se ha borrado nada.',
   importacion: 'No se ha podido importar: el almacenamiento del navegador no está disponible o está lleno. Tus sesiones no se han modificado.',
-  danadoFichas: 'Las sesiones guardadas en este navegador están dañadas y no se pueden leer. Para no perderlas, no se guardará, eliminará ni importará nada; se ha conservado una copia de lo guardado.',
-  danadoPlantillas: 'Tus plantillas guardadas en este navegador están dañadas y no se pueden leer. Para no perderlas, no se guardará ni eliminará ninguna; se ha conservado una copia de lo guardado.'
+  danadoFichas: 'Las sesiones guardadas en este navegador están dañadas y no se pueden leer. Para no perderlas, no se guardará, eliminará ni importará nada; se ha conservado una copia de lo guardado. En «Más acciones › Copia de seguridad» puedes descargarla o empezar de cero.',
+  danadoPlantillas: 'Tus plantillas guardadas en este navegador están dañadas y no se pueden leer. Para no perderlas, no se guardará ni eliminará ninguna; se ha conservado una copia de lo guardado. En «Más acciones › Copia de seguridad» puedes descargarla o empezar de cero.'
 };
 let _lecturaAvisada = false;   // el aviso de lectura se da una vez, no en cada repintado
 const _danadoAvisado = new Set();   // al leer para mostrar, el aviso de datos dañados también se da una sola vez
@@ -5706,6 +5713,47 @@ function usarCreencia(idx, conIntervencion) {
 // JSON EXPORT / IMPORT
 // ══════════════════════════════════════════
 
+// ── Datos dañados: se pueden descargar tal cual y, tras confirmarlo dos veces, empezar de cero ──
+const DATOS_GUARDADOS = [{ clave: LS_KEY, nombre: 'sesiones' }, { clave: LS_PLANTILLAS_PROPIAS, nombre: 'plantillas propias' }];
+function datosDanados() {
+  return DATOS_GUARDADOS.filter(x => { try { leerListaGuardada(x.clave); return false; } catch (e) { return !!e.danado; } });
+}
+function pintarDanado() {
+  const box = document.getElementById('jsonDanado');
+  if (!box) return;
+  const d = datosDanados();
+  box.hidden = !d.length;
+  if (!d.length) return;
+  document.getElementById('jsonDanadoTxt').innerHTML = '<strong>Tus ' + esc(d.map(x => x.nombre).join(' y ')) + ' guardadas en este navegador están dañadas.</strong> ' +
+    'Mientras sigan así no se puede guardar ' + (d.some(x => x.clave === LS_KEY) ? 'ni importar ' : '') + 'nada. Descarga lo guardado (tal cual, para intentar recuperarlo) y, si quieres seguir usando la app aquí, empieza de cero.';
+}
+function descargarDanado() {
+  const d = datosDanados();
+  if (!d.length) { pintarDanado(); return; }
+  let txt = '';
+  try { txt = d.map(x => '== ' + x.clave + ' ==\n' + (localStorage.getItem(x.clave + '_danado') || localStorage.getItem(x.clave) || '')).join('\n\n'); } catch (e) {}
+  const url = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'wesser_datos_danados_' + aISO(new Date()) + '.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  _danadoDescargado = true;
+  toast('Descargado: guarda el archivo; contiene datos personales.');
+}
+let _danadoDescargado = false;
+function empezarDeCero() {
+  const d = datosDanados();
+  if (!d.length) { pintarDanado(); return; }
+  const que = d.map(x => x.nombre).join(' y ');
+  if (!confirm((_danadoDescargado ? '' : 'Aún no has descargado lo guardado.\n\n') + 'Empezar de cero borra de este navegador tus ' + que + ' dañadas. ¿Continuar?')) return;
+  if (!confirm('Última confirmación: tus ' + que + ' dañadas se borrarán de este navegador y no se podrán recuperar desde la app. ¿Empezar de cero?')) return;
+  try { d.forEach(x => { localStorage.removeItem(x.clave); localStorage.removeItem(x.clave + '_danado'); }); }
+  catch (e) { toast('No se ha podido borrar: el almacenamiento del navegador no está disponible.', { tono: 'error', ms: 6000 }); return; }
+  invalidarCache(); _danadoAvisado.clear();
+  try { renderHistorialTab(); } catch (e) {} try { populateEvoSelect(); renderDashboard(); actualizarModoSesion(); renderCats(); filtrarPlantillas(); } catch (e) {}
+  abrirJsonModal();   // ya abierta: solo se actualizan el recuento y el aviso
+  toast('Listo: puedes volver a guardar. Si tienes una copia de seguridad, impórtala.', { ms: 6000 });
+}
 function abrirJsonModal() {
   const fichas = cargarFichas();
   const el = document.getElementById('jsonExportStat');
@@ -5722,6 +5770,7 @@ function abrirJsonModal() {
   if (pend) pend.hidden = !_hasUnsavedChanges;
   const lb = document.getElementById('jsonExportBtnLb');
   if (lb) lb.textContent = fichas.length ? 'Descargar copia (' + sesTxt + ')' : 'Descargar copia de seguridad';
+  pintarDanado();
   switchJsonTab('export');
   const r = document.getElementById('jsonImportResult');
   r.textContent = ''; r.className = 'json-import-result';
