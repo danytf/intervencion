@@ -496,6 +496,7 @@ input[type=date]{scroll-margin-top:96px;}
 .senal-item[aria-pressed="true"]{border-color:var(--bad);background:var(--bad-soft);}
 .senal-item[aria-pressed="true"] .senal-check{background:var(--bad);border-color:var(--bad);color:var(--surface);}
 .senales-result{display:none;margin-top:var(--s-4);}
+.senales-fold .senales-result{margin:0 var(--s-4) var(--s-4);}
 .senales-result.show{display:flex;}
 
 /* ══════════ DECISIÓN ══════════ */
@@ -1183,6 +1184,20 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
     <div id="faseDisplay"><div class="fd-empty">Introduce la fecha de comienzo en Captador para calcular la fase.</div></div>
     <div hidden id="tbody-fases-hidden"></div>
 
+    <!-- Señales de alarma de la fase: se marcan las observadas y se guardan con la sesión -->
+    <div class="fold senales-fold" id="senalesCard" style="display:none">
+      <button type="button" class="fold-btn" onclick="toggleGuiaFase(this)" aria-expanded="false" aria-controls="senalesPanel">
+        <span class="tile tile-sm" data-tone="rose"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></span>
+        <span class="fold-title" id="h-senales">Señales de alarma<span class="fold-sub" id="senalesSub">Ninguna marcada</span></span>
+        <span class="fold-chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
+      </button>
+      <div class="fold-panel" id="senalesPanel"><div class="fold-inner"><div class="fold-body">
+        <p class="desc" style="margin-bottom:12px">Marca las que hayas observado en esta sesión. Se guardan con la sesión y salen en el informe; no cambian el índice de atención.</p>
+        <div class="senales-grid" id="senalesGrid"></div>
+      </div></div></div>
+      <div class="senales-result notice" id="senalesResult" role="status"></div>
+    </div>
+
     <!-- Único registro narrativo de la sesión: se guarda con la fecha de la sesión -->
     <section class="card" aria-labelledby="h-registro">
       <div class="card-head">
@@ -1270,17 +1285,6 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
       <ul class="riesgo-factores" id="riesgoFactores"></ul>
       <button type="button" class="btn btn-quiet btn-sm riesgo-ver-todos" id="riesgoVerTodos" aria-controls="riesgoFactores" aria-expanded="false" hidden onclick="toggleFactoresRiesgo()"></button>
       <div class="riesgo-seguimiento" id="riesgoSeguimiento" hidden></div>
-    </section>
-
-    <!-- 4. Señales de alarma -->
-    <section class="card senales-card" id="senalesCard" style="display:none" aria-labelledby="h-senales">
-      <div class="card-head">
-        <span class="tile tile-sm" data-tone="rose"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></span>
-        <div class="card-head-text"><h2 class="card-title" id="h-senales">Señales de alarma en campo</h2><p class="card-sub" id="senalesFaseLabel">—</p></div>
-      </div>
-      <p class="desc" style="margin-bottom:12px">Marca las señales observadas. Cuantas más activas, mayor urgencia. Orientan esta sesión: no se guardan con la sesión.</p>
-      <div class="senales-grid" id="senalesGrid"></div>
-      <div class="senales-result notice" id="senalesResult" role="status"></div>
     </section>
 
   </section>
@@ -2054,7 +2058,7 @@ const AYUDA_TABS = [
     secciones: [
       { titulo: 'Cabecera de la fase', texto: 'Muestra los días en el proceso, el nombre de la fase y lo que es frecuente que viva el captador/a en ese momento. El color cambia según la fase: azul (F1–F2), naranja (F3), verde (F4–F5), gris (F6).' },
       { titulo: 'Garantizar ahora', texto: 'Los 3 puntos más importantes a trabajar en esta fase según la metodología Wesser. Referencia rápida antes de salir al campo.' },
-      { titulo: 'Señales de alarma', texto: 'Dos conductas observables de esta fase. Si aparecen, conviene intervenir en menos de 48 h.' },
+      { titulo: 'Señales de alarma', texto: 'Conductas observables de esta fase. Marca las que hayas visto: el resumen indica la urgencia del seguimiento (con 3 o más, intervenir en menos de 48 h). Se guardan con la sesión y salen en el informe; no cambian el índice de atención.' },
       { titulo: 'Registro de la sesión', texto: 'El resumen de la sesión: lo observado en terreno y lo acordado en sala, como una intervención verificable: qué observé (y, si quieres, el foco: la variable que se trabaja), mi lectura, qué trabajamos / objetivo, acción del captador/a y cómo y cuándo lo comprobaremos (con fecha opcional). En la sesión siguiente se muestran la acción, la comprobación y el foco con su puntuación de entonces y de hoy. Se guarda con la fecha de la sesión y aparece en el historial. En sesiones antiguas se muestran aquí, como solo lectura, las notas guardadas con el formato anterior.' },
       { titulo: 'Plantillas por fase', texto: 'El botón Plantillas de «Qué trabajamos» abre Recursos con las plantillas de la fase actual (Días 1–5, Días 6–12, hasta +90 días). «Usar plantilla» la inserta en el campo.' },
     ],
@@ -2069,7 +2073,6 @@ const AYUDA_TABS = [
       { titulo: 'Qué haría ahora', texto: 'Hasta 3 prioridades para esta sesión, ordenadas por urgencia: la que propone la lectura (con qué revisar la próxima vez) y las de otros ámbitos, sin repetir. Orientan la intervención; la decisión es del responsable.' },
       { titulo: 'Nivel de atención', texto: 'Índice interno de 0 a 100 calculado con reglas a partir de las señales registradas: seguimiento, puntuaciones, evolución y variables concretas. No es una probabilidad de baja. Niveles: baja, moderada, alta o prioritaria. «Prioritaria» (más de 70) solo aparece cuando, además de señales muy marcadas, han pasado más de 7 días desde la última sesión: sin eso el índice no pasa de 65. Más de 14 días sin sesión sitúan el índice, como mínimo, en «moderada», y la ausencia pesa más a partir de 30 días. En los Días 1–12 no se valoran las medias (son un punto de partida) y con estado «Baja» no se calcula.' },
       { titulo: 'Seguimiento', texto: 'Dentro de la tarjeta de atención, a partir del Día 46. Compara las dos últimas sesiones (solo las variables evaluadas en ambas) y los días sin sesión para indicar el seguimiento que conviene: normal, reforzado o prioritario. Una bajada de menos de 0,3 puntos se considera variación normal entre sesiones. No predice si la persona seguirá.' },
-      { titulo: 'Señales de alarma', texto: 'Señales observables en esta fase. Márcalas si las has detectado: el resumen indica la urgencia del seguimiento. No se guardan con la sesión ni cambian el índice de atención.' },
     ],
     siguiente: 'Acompañamiento — escribe tu lectura y lo que vas a trabajar.',
   },
@@ -2403,7 +2406,6 @@ function renderFaseDisplay(faseId) {
   const fi = document.getElementById('d_fechainicio')?.value;
   const dias = fi ? calcularFasePorFecha(fi, fechaIntervencionFormulario()).dias : null;   // días en la intervención
   const puntos = guia && guia.garantizar ? guia.garantizar.slice(0, 3) : [];
-  const senales = guia && guia.senales ? guia.senales.slice(0, 2) : [];
   const tone = FASE_TONO[faseId] || 'slate';
 
   wrap.innerHTML =
@@ -2421,16 +2423,13 @@ function renderFaseDisplay(faseId) {
       '<div class="fold">' +
         '<button type="button" class="fold-btn" onclick="toggleGuiaFase(this)" aria-expanded="' + !!_foldAbierto.garantizarPanel + '" aria-controls="garantizarPanel">' +
           '<span class="tile tile-sm" data-tone="ok">' + ic('check-circle') + '</span>' +
-          '<span class="fold-title">Garantizar ahora<span class="fold-sub">' + puntos.length + (puntos.length === 1 ? ' punto' : ' puntos') +
-            (senales.length ? ' · ' + senales.length + (senales.length === 1 ? ' señal de alarma' : ' señales de alarma') : '') + '</span></span>' +
+          '<span class="fold-title">Garantizar ahora<span class="fold-sub">' + puntos.length + (puntos.length === 1 ? ' punto' : ' puntos') + '</span></span>' +
           '<span class="fold-chev">' + ic('chev') + '</span>' +
         '</button>' +
         '<div class="fold-panel' + (_foldAbierto.garantizarPanel ? ' open' : '') + '" id="garantizarPanel"><div class="fold-inner"><div class="fold-body">' +
         '<div class="fd-ref-split">' +
           '<div data-tone="ok"><h3 class="eyebrow">Qué garantizar</h3>' +
             '<ul class="fd-ref-list">' + puntos.map(p => '<li>' + ic('check-circle') + '<span>' + esc(p) + '</span></li>').join('') + '</ul></div>' +
-          (senales.length ? '<div data-tone="bad"><h3 class="eyebrow">Señales de alarma</h3>' +
-            '<ul class="fd-ref-list">' + senales.map(s => '<li>' + ic('flag') + '<span>' + esc(s) + '</span></li>').join('') + '</ul></div>' : '') +
         '</div>' +
         '</div></div></div>' +
       '</div>'
@@ -2712,6 +2711,7 @@ function recopilarDatos() {
   d.decisionResult = resultadoMatriz(d.decisionMatrix);
   if (d.decisionResult && d.decisionResult.cls === 'mr-despedir' && requisitosSalida(d).length) d.decisionResult.sinBaseSalida = true;
   d.checklistDespido = leerChecklist();
+  d.senales = [...senalesMarcadas];
   return d;
 }
 
@@ -2743,7 +2743,8 @@ function cargarDatos(data, opts) {
   try{ renderRevisionAnterior(); }catch(e){}
   // Sincronizar tras carga
   try{if(faseSelected)renderFaseDisplay(faseSelected);}catch(e){}
-  try{ _senalesFase = null; if(faseSelected)renderSenales(faseSelected);}catch(e){}
+  senalesMarcadas = new Set(Array.isArray(data.senales) ? data.senales.filter(x => typeof x === 'string') : []);
+  try{ renderSenales(faseSelected); }catch(e){}
   try{renderSemaforo();}catch(e){}
   try{actualizarDiasFase();}catch(e){}
   try{renderLMI();}catch(e){}
@@ -2920,7 +2921,7 @@ function autoguardar() {
   try{renderDiagnostico();}catch(e){console.error('diag error:',e);}
   try{renderLMI();}catch(e){}
   try{renderRiesgoCard();}catch(e){}
-  try{if(faseSelected){renderFaseDisplay(faseSelected);renderSenales(faseSelected);}}catch(e){}
+  try{if(faseSelected)renderFaseDisplay(faseSelected); renderSenales(faseSelected);}catch(e){}
   try{renderSemaforo();}catch(e){}
   try{actualizarDiasFase();}catch(e){}
   try{calcMatriz();}catch(e){}
@@ -3051,7 +3052,7 @@ function irA(tab, id) {
 // ── NAVEGACIÓN DENTRO DE UNA PESTAÑA ──
 // Índice de bloques (solo los presentes en ese momento) y botón «Arriba». Sin desplazamiento animado.
 const INDICE_BLOQUES = {
-  3: [['diagCard','Lectura'], ['lmiSection','Qué haría'], ['riesgoCard','Atención'], ['senalesCard','Señales']],
+  3: [['diagCard','Lectura'], ['lmiSection','Qué haría'], ['riesgoCard','Atención']],
   5: [['criteriosCard','Criterios'], ['mzResultado','Lo que indican'], ['checklistSection','Checklist']],
 };
 function altoCabecera() {
@@ -3325,8 +3326,8 @@ function limpiarFormulario() {
   try{ renderRegistroAnterior(); }catch(e){}
   document.getElementById('d_fecha').value = aISO(new Date());
   document.getElementById('unsavedDot')?.classList.remove('visible');
-  _senalesFase = null; senalesActivas.clear();
-  const _sc=document.getElementById('senalesCard'); if(_sc) _sc.style.display='none';
+  senalesMarcadas.clear();
+  try{ renderSenales(null); }catch(e){}
   try{ restaurarDecision({}); }catch(e){}
 }
 function trasLimpiar(msg) {
@@ -3887,11 +3888,15 @@ function generarPDF(){
   if(ih.length){ chk(5+8);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...GRIS);doc.text('INTERVENCIONES:',M,y);y+=5;blk(ih); } y+=3;
 
   // Fase
-  if(faseObj){ sec('4. FASE DE INTEGRACI\u00d3N',AZUL); chk(12);
+  const senalesPdf = Array.isArray(d.senales) ? d.senales : [];
+  if(faseObj || senalesPdf.length){ sec('4. FASE DE INTEGRACI\u00d3N',AZUL);
+    if(faseObj){ chk(12);
     doc.setFillColor(...AZUL);doc.roundedRect(M,y-4,42,9,2,2,'F');
     doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.text(faseObj.label,M+3,y+2);
     if(diasProc){doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(...GRIS);doc.text('D\u00eda '+diasProc,M+46,y+2);}
-    y+=13;
+    y+=13; }
+    if(senalesPdf.length){ chk(5+8);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...GRIS);
+      doc.text('SE\u00d1ALES DE ALARMA OBSERVADAS ('+senalesPdf.length+'):',M,y);y+=5;blk(senalesPdf); y+=2; }
     y+=2; }
 
   // Decisión de salida: la recomendación, los 4 criterios y el checklist registrados en ESTA sesión
@@ -5758,7 +5763,7 @@ function modeloFicha() {
 // 1 (o sin versión): copias anteriores al 08/10/2026. Entre el 30/09 y el 08/10 el formato cambió seis veces
 // sin cambiar el número, pero todos los cambios fueron aditivos (nunca se renombró, movió ni cambió de tipo un campo).
 // 2: formato actual. Cada cambio de formato futuro sube el número y añade aquí su migración.
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const MIGRACIONES = {
   // 1 → 2: identidad. Lo que una copia antigua no tenía queda ausente (no se inventa historia); las notas del
   // formato anterior se conservan tal cual y el significado antiguo de h_6 se detecta por fecha (esH6Historico).
@@ -5766,6 +5771,9 @@ const MIGRACIONES = {
   // 2 → 3: identidad. Se añaden, opcionales, reg_foco (variable foco), reg_fecha_revision (fecha de comprobación) y
   // lecturaSugerida.revision; una copia de la versión 2 no los tiene y quedan ausentes.
   2: f => f,
+  // 3 → 4: identidad. Se añade, opcional, senales (señales de alarma marcadas en la sesión, por su texto);
+  // una copia de la versión 3 no las tiene y quedan ausentes.
+  3: f => f,
 };
 function migrarFicha(f, desde) {
   for (let v = desde; v < SCHEMA_VERSION; v++) f = MIGRACIONES[v](f);
@@ -5774,7 +5782,7 @@ function migrarFicha(f, desde) {
 const MAX_ARCHIVO_IMPORT = 5 * 1024 * 1024;    // 5 MB
 // Campos del modelo que no son textos ni puntuaciones: el resto de claves de una ficha se ignoran (y se avisa)
 const CAMPOS_FICHA_FIJOS = ['captador', '_id', 'nip', '_savedAt', '_editedAt', 'fecha', 'fechainicio', 'estado', 'faseSelected',
-  'decisionMatrix', 'decisionResult', 'checklistDespido', 'revisionAnterior', 'lecturaSugerida', 'h6Historico', 'reg_foco', 'reg_fecha_revision'];
+  'decisionMatrix', 'decisionResult', 'checklistDespido', 'revisionAnterior', 'lecturaSugerida', 'h6Historico', 'reg_foco', 'reg_fecha_revision', 'senales'];
 const RE_FECHA_HORA = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/;
 const esObjeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 // Devuelve { ficha } con solo los campos del modelo, ya validados, o { error } con el motivo de rechazo
@@ -5873,6 +5881,12 @@ function validarFichaImportada(f) {
     out.lecturaSugerida = { regla: l.regla, tipo: l.tipo, texto: l.texto };
     ['evidencia', 'nivel', 'motivo', 'accion', 'revision'].forEach(k => { if (!ausente(l[k])) out.lecturaSugerida[k] = Array.isArray(l[k]) ? l[k].slice() : l[k]; });
     if (l.contexto !== undefined) out.lecturaSugerida.contexto = l.contexto;
+  }
+  if (!ausente(f.senales)) {
+    const sn = f.senales;
+    if (!Array.isArray(sn) || sn.length > 50 || sn.some(x => typeof x !== 'string' || !x.trim() || x.length > 300) ||
+        new Set(sn).size !== sn.length) return { error: 'señales de alarma no válidas' };
+    out.senales = sn.slice();
   }
   if (!ausente(f.checklistDespido)) {
     const c = f.checklistDespido;
@@ -6601,7 +6615,6 @@ function renderGuiaFase(faseId) {
         '<div style="margin-top:20px">' +
         seccion('check-circle', 'ok', 'Qué debe garantizar el RE/RP', lista(guia.garantizar)) +
         seccion('x-circle', 'bad', 'Errores críticos a evitar', lista(guia.errores)) +
-        seccion('flag', 'bad', 'Señales a observar', lista(guia.senales)) +
         seccion('msg', 'blue', 'Cómo intervenir', '<p>' + esc(guia.intervencion) + '</p>') +
         (guia.indicadores ? seccion('trend', 'ok', 'Indicadores de consolidación', lista(guia.indicadores)) : '') +
         (guia.despido ? seccion('warn', 'bad', 'Cuándo valorar una salida', '<p>' + esc(guia.despido) + '</p>') : '') +
@@ -6931,42 +6944,53 @@ const SENALES_POR_FASE = {
   },
 };
 
-let senalesActivas = new Set();
-
-let _senalesFase = null;
+// Señales marcadas en esta sesión, por su texto (así siguen siendo las mismas aunque cambie el orden de la lista)
+let senalesMarcadas = new Set();
+let _senalesClave = null;
+// Lista de la fase más las marcadas que no están en ella (p. ej., de otra fase si cambian las fechas): nada se pierde en silencio
+function listaSenales(faseId) {
+  const base = (SENALES_POR_FASE[faseId] || {}).senales || [];
+  return base.concat([...senalesMarcadas].filter(x => !base.includes(x)));
+}
 function renderSenales(faseId) {
   const card = document.getElementById('senalesCard');
   const grid = document.getElementById('senalesGrid');
-  const faseLabel = document.getElementById('senalesFaseLabel');
   if (!card || !grid) return;
-  const data = SENALES_POR_FASE[faseId];
-  if (!data) { card.style.display = 'none'; _senalesFase = null; return; }
-  card.style.display = 'block';
-  // Misma fase: se conservan las señales ya marcadas
-  if (_senalesFase === faseId && grid.children.length) return;
-  _senalesFase = faseId;
-  if (faseLabel) faseLabel.textContent = data.label;
-  senalesActivas.clear();
-  grid.innerHTML = data.senales.map((s, i) => `
-    <button type="button" class="senal-item" id="senal_${i}" aria-pressed="false" onclick="toggleSenal(${i}, this)">
-      <span class="senal-check" id="senalcheck_${i}">${ic('check')}</span>
-      <span class="senal-texto">${esc(s)}</span>
+  const lista = listaSenales(faseId);
+  if (!lista.length) { card.style.display = 'none'; _senalesClave = null; actualizarSenalesResult(); return; }
+  card.style.display = '';
+  const clave = JSON.stringify(lista);
+  // Misma lista: solo se sincroniza lo marcado (rehacerla quitaría el foco del botón que se acaba de pulsar)
+  if (_senalesClave !== clave) {
+    _senalesClave = clave;
+    grid.innerHTML = lista.map((x, i) => `
+    <button type="button" class="senal-item" data-i="${i}" aria-pressed="false" onclick="toggleSenal(this)">
+      <span class="senal-check">${ic('check')}</span>
+      <span class="senal-texto">${esc(x)}</span>
     </button>`).join('');
+  }
+  grid.querySelectorAll('.senal-item').forEach(el => {
+    const on = senalesMarcadas.has(lista[+el.dataset.i]);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    el.classList.toggle('activa', on);
+  });
   actualizarSenalesResult();
 }
-
-function toggleSenal(idx, el) {
-  if (senalesActivas.has(idx)) senalesActivas.delete(idx);
-  else senalesActivas.add(idx);
-  el.setAttribute('aria-pressed', senalesActivas.has(idx) ? 'true' : 'false');
-  el.classList.toggle('activa', senalesActivas.has(idx));
+function toggleSenal(el) {
+  const texto = listaSenales(faseSelected)[+el.dataset.i];
+  if (texto === undefined) return;
+  if (senalesMarcadas.has(texto)) senalesMarcadas.delete(texto); else senalesMarcadas.add(texto);
+  el.setAttribute('aria-pressed', senalesMarcadas.has(texto) ? 'true' : 'false');
+  el.classList.toggle('activa', senalesMarcadas.has(texto));
   actualizarSenalesResult();
+  autoguardar();   // se guarda con la sesión: queda en el borrador y como cambio sin guardar
 }
-
 function actualizarSenalesResult() {
   const result = document.getElementById('senalesResult');
   if (!result) return;
-  const n = senalesActivas.size;
+  const n = senalesMarcadas.size;
+  const sub = document.getElementById('senalesSub');
+  if (sub) sub.textContent = n ? n + (n === 1 ? ' marcada' : ' marcadas') : 'Ninguna marcada';
   if (n === 0) { result.className = 'senales-result notice'; result.innerHTML = ''; return; }
   let tone, icono, texto;
   if (n >= 5) { tone='bad'; icono='alert'; texto=`<strong>${n} señales activas.</strong> Hablar con el captador/a hoy o mañana, sin esperar a la próxima sesión.`; }
