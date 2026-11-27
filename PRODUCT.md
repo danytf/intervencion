@@ -44,7 +44,7 @@ Orienta sin predecir: un índice de atención, no una probabilidad de baja; las 
 
 ## Estado
 
-Versión 1.0.1 (27-11-2026): funcionalmente cerrada tras la auditoría final de sencillez y las correcciones de la auditoría externa (datos en iPhone, datos dañados, límites de nombre y NIP, PDF). Solo se cambia por una incidencia real en uso, por lo que salga del piloto con 1–3 responsables o por la calibración del índice.
+Versión 1.0.2 (27-11-2026): funcionalmente cerrada tras la auditoría final de sencillez, las correcciones de la auditoría externa (datos en iPhone, datos dañados, límites de nombre y NIP, PDF) y una auditoría de 12 capas (integridad, seguridad, privacidad, datos, almacenamiento, motor, PDF, teclado, adaptación visual, rendimiento, textos y publicación). Al pasar al servidor de la empresa: enviar la CSP como cabecera HTTP con `frame-ancestors 'none'`. Solo se cambia por una incidencia real en uso, por lo que salga del piloto con 1–3 responsables o por la calibración del índice.
 
 ## Brand Commitments
 
