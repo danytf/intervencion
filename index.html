@@ -7671,16 +7671,6 @@ document.addEventListener('keydown', function(e) {
     if (el) el.setAttribute('href', manifestUrl);
   } catch(e) {}
 
-  // Service Worker: los navegadores no aceptan registrarlo desde un Blob, así que en la práctica no queda activo (ver PRODUCT.md)
-  if ('serviceWorker' in navigator) {
-    const swCode = "const CACHE='wesser-v1';\nself.addEventListener('install',e=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(clients.claim()));\nself.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response('Offline',{status:503}))));"
-    try {
-      const swBlob = new Blob([swCode], {type:'text/javascript'});
-      const swUrl = URL.createObjectURL(swBlob);
-      navigator.serviceWorker.register(swUrl).catch(()=>{});
-    } catch(e) {}
-  }
-
   // Banner personalizado de instalación
   let _prompt = null;
 
