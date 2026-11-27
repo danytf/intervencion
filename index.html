@@ -450,9 +450,6 @@ input[type=date]{scroll-margin-top:96px;}
 .urg{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);font-weight:700;white-space:nowrap;color:var(--tone-ink);}
 .urg::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--tone);}
 .lmi-empty{margin:var(--s-4) 0 0;}
-.lmi-preview{display:flex;gap:var(--s-3);align-items:flex-start;}
-.lmi-preview-titulo{font-family:var(--font-brand);font-size:var(--t-md);font-weight:700;line-height:1.35;color:var(--ink);}
-.lmi-preview-desc{font-size:var(--t-sm);line-height:1.55;color:var(--ink-2);margin-top:4px;}
 
 /* Riesgo, semáforo, diagnóstico, señales */
 .riesgo-card,.semaforo-card,.diag-card{display:none;}
@@ -1105,12 +1102,6 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
       <div><h1 class="page-title" id="h-tab1">Evaluación</h1><p class="page-sub">Mentalidad · Técnica · Hábitos</p></div>
     </div>
 
-    <!-- Mini preview LMI -->
-    <section class="card" id="lmiPreviewWrap" style="display:none" aria-labelledby="h-lmiprev">
-      <div class="eyebrow-row"><h2 class="eyebrow" id="h-lmiprev"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-target"/></svg>Prioridad actual</h2>
-        <button type="button" class="btn btn-quiet btn-sm" onclick="goTab(3)">Ver lectura<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-      <div id="lmiPreviewCard"></div>
-    </section>
 
     <section class="card" data-tone="indigo" aria-labelledby="h-mentalidad">
       <div class="card-head">
@@ -2069,7 +2060,6 @@ const AYUDA_TABS = [
       { titulo: 'Escala de puntuación', texto: '1 = lo intenta y no le sale, o con errores graves casi siempre · 2 = a veces, con errores frecuentes · 3 = en la mayoría de los intentos, con errores menores · 4 = con soltura casi siempre · 5 = con soltura y adaptándose a cada situación o persona. Sin estrellas = no observado: no cuenta como puntuación baja. Solo puntúa las variables que hayas podido observar; para quitar una puntuación, pulsa de nuevo la estrella marcada.' },
       { titulo: 'Valorar y corregir', texto: 'Puntúa en sala lo que observaste en terreno. Las intervenciones por área (creencias, proceso y hábitos) recogen las correcciones que acordáis tras valorar.' },
       { titulo: 'Promedio en tiempo real', texto: 'Cada grupo muestra su media actualizada y una barra de progreso. El número junto a cada estrella indica la puntuación seleccionada.' },
-      { titulo: 'Lo más importante ahora mismo', texto: 'Al principio de la pantalla aparecen las prioridades sugeridas para esta sesión, calculadas con lo que has evaluado hasta ahora. Orientan, no deciden. «Ver lectura» abre el detalle.' },
       { titulo: 'Biblioteca y Plantillas', texto: 'Ambos botones abren Recursos en la sección correspondiente. Recursos también está en el menú «Más acciones».' },
     ],
     siguiente: 'Lectura — se genera automáticamente con los datos de evaluación y fase.',
@@ -7402,13 +7392,10 @@ function renderLMI() {
   const card = document.getElementById('lmiCard');
   if (!card) return;
   const items = prioridadesSesion();
-  const pw = document.getElementById('lmiPreviewWrap');
-  const pc = document.getElementById('lmiPreviewCard');
   if (!items.length) {
     card.innerHTML = '<div class="lmi-empty"><span class="tile tile-xl" data-tone="slate">' + ic('target') + '</span>' +
       '<span class="empty-title">Aún no hay prioridades</span><span>Puntúa las variables en Evaluación y pon la fecha de comienzo para generar el análisis.</span>' +
       '<button type="button" class="btn btn-secondary" onclick="goTab(1)">' + ic('star') + 'Ir a Evaluación</button></div>';
-    if (pw) pw.style.display = 'none';
     return;
   }
   const urgencia = u => { const x = URG[u] || URG.normal; return '<span class="urg" data-tone="' + x.tone + '">' + x.label + '</span>'; };
@@ -7435,15 +7422,6 @@ function renderLMI() {
           '</div>' +
         '</li>').join('') + '</ol>' : '') +
     '</div>';
-
-  if (pw && pc) {
-    pc.innerHTML = '<div class="lmi-preview">'
-      + '<span class="tile tile-sm" data-tone="' + u1.tone + '">' + ic(iconoDeEmoji(p1.icono, 'target')) + '</span>'
-      + '<div><div class="lmi-preview-titulo">' + esc(p1.titulo) + '</div>'
-      + '<div style="margin-top:6px">' + urgencia(p1.urgencia) + '</div>'
-      + '<div class="lmi-preview-desc">' + esc(p1.desc || '') + '</div></div></div>';
-    pw.style.display = 'block';
-  }
 }
 
 function toggleGuiaFase(btn) {
