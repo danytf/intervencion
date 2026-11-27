@@ -2123,7 +2123,7 @@ const AYUDA_GENERAL = {
     { titulo: 'Primeros pasos', texto: 'Una sesión sigue seis pasos, en este orden: Captador/a → Evaluación → Lectura → Acompañamiento → Decisión → Equipo. «Siguiente», al final de cada pantalla, te lleva al paso siguiente. El punto de cada pestaña de la barra inferior indica cómo va esa parte.' },
     { titulo: 'Guardar y borradores', texto: '«Guardar» añade la sesión al historial; si la sesión ya estaba guardada, el botón dice «Actualizar». Arriba verás «Guardado» o «Sin guardar». Mientras escribes se guarda un borrador en este dispositivo: si cierras sin guardar, al volver te ofrece recuperarlo. «Descartar cambios sin guardar» está en el menú «Más acciones».' },
     { titulo: 'Dónde están tus datos', texto: 'Todo se guarda solo en este navegador, en este dispositivo. No se envía a ningún servidor ni se sincroniza con otros dispositivos. Si borras los datos del navegador o cambias de móvil, se pierden: haz copias de seguridad. En iPhone, úsala instalada en la pantalla de inicio (ver «Instalar en el móvil»).' },
-    { titulo: 'Copia de seguridad', texto: 'En «Más acciones › Copia de seguridad». Exportar descarga un archivo .json con todas las sesiones guardadas, con nombres, NIP, observaciones, lecturas y decisiones: guárdalo en un lugar seguro. Incluye tus plantillas propias; no incluye los cambios sin guardar. Al importar, las plantillas propias de la copia se añaden a las tuyas sin sustituirlas.' },
+    { titulo: 'Copia de seguridad', texto: 'En «Más acciones › Copia de seguridad». Exportar descarga un archivo .json con todas las sesiones guardadas, con nombres, NIP, observaciones, lecturas y decisiones: guárdalo en un lugar seguro. Incluye tus plantillas propias; no incluye los cambios sin guardar. Al importar, las plantillas propias de la copia se añaden a las tuyas sin sustituirlas. Si hay sesiones que llevan más de 14 días sin copia, la app te lo recuerda al abrirla (como mucho, una vez al día).' },
     { titulo: 'Restaurar una copia', texto: 'Elige o arrastra el archivo .json. Con «Combinar con las sesiones que ya tienes» marcada, se añaden sin duplicar. Si la desmarcas, las sesiones del archivo sustituyen a las que tienes. Un archivo dañado, de otro formato o de más de 5 MB no se importa y tus sesiones no se tocan. Cada texto admite hasta 10.000 caracteres.' },
     { titulo: 'Informe de la sesión (PDF)', texto: 'En «Más acciones › Informe de la sesión (PDF)». Si hay cambios sin guardar, cada página lleva la marca «Borrador». Es de uso interno: contiene datos personales y valoraciones, compártelo solo con quien lo necesite (RP/RE). La primera vez necesita conexión a internet para preparar el generador.' },
     { titulo: 'Recursos y plantillas', texto: 'En «Más acciones › Recursos»: la biblioteca de creencias con su intervención y las plantillas por fase. Puedes guardar tus propios textos como plantillas; también entran en la copia de seguridad.' },
@@ -5715,7 +5715,9 @@ function abrirJsonModal() {
   const alc = document.getElementById('jsonExportAlcance');
   const propias = cargarPlantillasPropias() || [];
   const nPropTxt = propias.length ? ' · ' + propias.length + (propias.length === 1 ? ' plantilla propia' : ' plantillas propias') : '';
-  if (alc) alc.textContent = (fichas.length ? 'de ' + nCap + (nCap === 1 ? ' captador/a' : ' captadores/as') + ' · todas las guardadas en este dispositivo' : 'No hay sesiones guardadas') + nPropTxt;
+  const u = ultimaCopia(), nSin = sesionesSinCopia(fichas).length;
+  const ultTxt = fichas.length ? (u ? ' · última copia: ' + formatSaved(u) + (nSin ? ' (' + nSin + (nSin === 1 ? ' sesión' : ' sesiones') + ' después)' : '') : ' · aún no has hecho ninguna copia') : '';
+  if (alc) alc.textContent = (fichas.length ? 'de ' + nCap + (nCap === 1 ? ' captador/a' : ' captadores/as') + ' · todas las guardadas en este dispositivo' : 'No hay sesiones guardadas') + nPropTxt + ultTxt;
   const pend = document.getElementById('jsonExportPendiente');
   if (pend) pend.hidden = !_hasUnsavedChanges;
   const lb = document.getElementById('jsonExportBtnLb');
@@ -5738,6 +5740,31 @@ function switchJsonTab(tab) {
   });
 }
 
+// ── Recordatorio de copia de seguridad: fecha de la última copia descargada (ajuste del dispositivo, no de las sesiones) ──
+const LS_ULTIMA_COPIA = 'wesser_ultima_copia';
+const LS_RECORDATORIO_COPIA = 'wesser_recordatorio_copia';
+const DIAS_RECORDATORIO_COPIA = 14;
+function ultimaCopia() { try { const v = localStorage.getItem(LS_ULTIMA_COPIA); return v && !isNaN(Date.parse(v)) ? v : null; } catch (e) { return null; } }
+// Sesiones guardadas o editadas después de la última copia
+function sesionesSinCopia(fichas) {
+  const u = ultimaCopia();
+  return fichas.filter(f => { const m = f._editedAt || f._savedAt; return !u || !m || m > u; });
+}
+function recordarCopia() {
+  try {
+    const hoy = aISO(new Date());
+    if (localStorage.getItem(LS_RECORDATORIO_COPIA) === hoy) return;   // como mucho, una vez al día
+    const pend = sesionesSinCopia(leerFichasGuardadas());
+    if (!pend.length) return;
+    const marcas = pend.map(f => Date.parse(f._editedAt || f._savedAt)).filter(x => !isNaN(x));
+    const desde = marcas.length ? Math.min(...marcas) : 0;
+    if (Date.now() - desde < DIAS_RECORDATORIO_COPIA * 86400000) return;
+    if (document.getElementById('toast')?.classList.contains('show') || document.querySelector('.screen.open, .modal.open')) return;
+    localStorage.setItem(LS_RECORDATORIO_COPIA, hoy);
+    toast((pend.length === 1 ? '1 sesión lleva' : pend.length + ' sesiones llevan') + ' más de ' + DIAS_RECORDATORIO_COPIA +
+      ' días sin copia de seguridad. Si se borran los datos del navegador, se perderían.', { tono: 'warn', accion: 'Hacer copia', onAccion: abrirJsonModal, ms: 12000 });
+  } catch (e) {}   // datos ilegibles: ya hay su propio aviso
+}
 function exportarJSON() {
   const fichas = cargarFichas();
   // Las plantillas propias viajan en la copia; si no se pueden leer, se avisa antes de descargar sin ellas
@@ -5759,6 +5786,7 @@ function exportarJSON() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);   // revocar al instante puede cancelar la descarga en algunos navegadores
+  try { localStorage.setItem(LS_ULTIMA_COPIA, new Date().toISOString()); } catch (e) {}
   toast('Copia de seguridad descargada: ' + fichas.length + (fichas.length === 1 ? ' sesión' : ' sesiones') +
     (propias && propias.length ? ' y ' + propias.length + (propias.length === 1 ? ' plantilla propia' : ' plantillas propias') : ''));
   cerrarJsonModal();
@@ -7690,6 +7718,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   try { renderFaseDisplay(faseSelected); } catch(e) {}
   try { renderLMI(); } catch(e) {}
   try { populateEvoSelect(); } catch(e) {}
+  setTimeout(recordarCopia, 4000);
   // El gráfico se ajusta al nuevo ancho al girar el móvil o cambiar la ventana
   let _rsz = null;
   window.addEventListener('resize', () => { clearTimeout(_rsz); _rsz = setTimeout(() => {
