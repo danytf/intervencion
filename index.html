@@ -451,9 +451,9 @@ input[type=date]{scroll-margin-top:96px;}
 .urg::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--tone);}
 .lmi-empty{margin:var(--s-4) 0 0;}
 
-/* Riesgo, semáforo, diagnóstico, señales */
-.riesgo-card,.semaforo-card,.diag-card{display:none;}
-.riesgo-card.visible,.semaforo-card.visible,.diag-card.visible{display:block;}
+/* Atención, diagnóstico, señales */
+.riesgo-card,.diag-card{display:none;}
+.riesgo-card.visible,.diag-card.visible{display:block;}
 .riesgo-card-header{display:flex;align-items:center;gap:var(--s-4);}
 .riesgo-card-score{flex-shrink:0;min-width:64px;font-size:var(--t-3xl);text-align:center;}
 .riesgo-card-info{flex:1;min-width:0;}
@@ -468,14 +468,9 @@ input[type=date]{scroll-margin-top:96px;}
 .riesgo-score-cell{display:flex;align-items:center;gap:var(--s-2);}
 .riesgo-bar-wrap{width:40px;height:5px;border-radius:3px;background:var(--surface-hi);overflow:hidden;flex-shrink:0;}
 
-.semaforo-header{display:flex;align-items:center;gap:var(--s-3);}
-.semaforo-info{flex:1;min-width:0;}
-.semaforo-title{font-family:var(--font-brand);font-size:var(--t-lg);font-weight:700;color:var(--tone-ink,var(--ink));}
-.semaforo-dias{font-size:var(--t-sm);color:var(--ink-3);margin-top:2px;}
-.semaforo-accion{margin-top:var(--s-4);font-size:var(--t-md);line-height:1.6;color:var(--ink);background:var(--surface-2);border-radius:var(--r-md);padding:var(--s-4);}
-.sema-dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;background:var(--line-2);}
-.sema-verde{background:var(--ok);} .sema-amarillo{background:var(--t-amber);} .sema-rojo{background:var(--bad);}
-.sema-cell{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);color:var(--ink-2);}
+.riesgo-seguimiento{margin-top:var(--s-4);font-size:var(--t-md);line-height:1.6;color:var(--ink);background:var(--surface-2);border-radius:var(--r-md);padding:var(--s-4);}
+.riesgo-seguimiento-titulo{font-family:var(--font-brand);font-size:var(--t-md);font-weight:700;color:var(--ink);margin:4px 0 2px;}
+.riesgo-seguimiento .meta{margin-top:8px;}
 
 .diag-body{display:flex;flex-direction:column;gap:var(--s-4);}
 .diag-block{display:flex;gap:var(--s-3);align-items:flex-start;}
@@ -952,7 +947,6 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
-  <symbol id="i-traffic" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="19" rx="4"/><circle cx="12" cy="7" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="17" r="1.4"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></symbol>
   <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 8-7 0 5-3 8-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 5.5z"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
@@ -1275,18 +1269,7 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
       <div class="riesgo-card-bar" aria-hidden="true"><div class="riesgo-card-bar-fill" id="riesgoBarFill"></div></div>
       <ul class="riesgo-factores" id="riesgoFactores"></ul>
       <button type="button" class="btn btn-quiet btn-sm riesgo-ver-todos" id="riesgoVerTodos" aria-controls="riesgoFactores" aria-expanded="false" hidden onclick="toggleFactoresRiesgo()"></button>
-    </section>
-
-    <section class="card semaforo-card" id="semaforoCard" aria-labelledby="semaforoTitle">
-      <div class="semaforo-header" id="semaforoHeader">
-        <span class="tile" id="semaforoIcono"><svg class="ic" aria-hidden="true"><use href="#i-traffic"/></svg></span>
-        <div class="semaforo-info">
-          <p class="eyebrow">Semáforo de seguimiento</p>
-          <h2 class="semaforo-title" id="semaforoTitle">Semáforo de seguimiento</h2>
-          <div class="semaforo-dias" id="semaforoDias">—</div>
-        </div>
-      </div>
-      <div class="semaforo-accion" id="semaforoAccion"></div>
+      <div class="riesgo-seguimiento" id="riesgoSeguimiento" hidden></div>
     </section>
 
     <!-- 4. Señales de alarma -->
@@ -1422,7 +1405,7 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
       </section>
       <div class="dash-table-wrap" style="margin-top:16px">
         <table class="dash-table" id="dashTable">
-          <thead><tr><th scope="col">Captador/a</th><th scope="col">Estado</th><th scope="col">Técnica</th><th scope="col">Hábitos</th><th scope="col">Fase</th><th scope="col">Atención</th><th scope="col">Semáforo</th><th scope="col">Sesiones</th><th scope="col">Última sesión</th></tr></thead>
+          <thead><tr><th scope="col">Captador/a</th><th scope="col">Estado</th><th scope="col">Técnica</th><th scope="col">Hábitos</th><th scope="col">Fase</th><th scope="col">Atención</th><th scope="col">Sesiones</th><th scope="col">Última sesión</th></tr></thead>
           <tbody id="dashTbody"></tbody>
         </table>
       </div>
@@ -2045,7 +2028,7 @@ const AYUDA_TABS = [
       { titulo: 'Fecha de comienzo', texto: 'Fecha en que el captador/a inició su actividad. Permite calcular automáticamente la fase actual (F1–F6) y los días de antigüedad.' },
       { titulo: 'Fase', texto: 'Se calcula con la fecha de comienzo y la de la sesión, y se muestra en Acompañamiento. Si la fecha de comienzo es posterior a la de la sesión, aquí aparece un aviso.' },
       { titulo: 'Fecha de la sesión', texto: 'Fecha de esta sesión concreta. Puede ser diferente al día de hoy si se rellena a posteriori.' },
-      { titulo: 'Estado', texto: 'Situación actual del captador/a: En progreso, Estancado, En riesgo o Baja. Se muestra como contexto junto al índice de atención y al semáforo; no cambia su cálculo, salvo «Baja»: entonces no se calculan ni el índice ni el semáforo.' },
+      { titulo: 'Estado', texto: 'Situación actual del captador/a: En progreso, Estancado, En riesgo o Baja. Se muestra como contexto junto al índice de atención; no cambia su cálculo, salvo «Baja»: entonces no se calcula el índice ni el seguimiento.' },
     ],
     siguiente: 'Evaluación — puntúa las variables para activar la lectura.',
   },
@@ -2085,7 +2068,7 @@ const AYUDA_TABS = [
       { titulo: 'Qué veo · Qué puede significar', texto: 'La evidencia disponible y una lectura prudente de lo que muestra, generadas por reglas a partir de la evaluación y la fase. Una variable sin evaluar no cuenta como puntuación baja, y la comparación con la sesión anterior usa solo las variables evaluadas en ambas.' },
       { titulo: 'Qué haría ahora', texto: 'Hasta 3 prioridades para esta sesión, ordenadas por urgencia: la que propone la lectura (con qué revisar la próxima vez) y las de otros ámbitos, sin repetir. Orientan la intervención; la decisión es del responsable.' },
       { titulo: 'Nivel de atención', texto: 'Índice interno de 0 a 100 calculado con reglas a partir de las señales registradas: seguimiento, puntuaciones, evolución y variables concretas. No es una probabilidad de baja. Niveles: baja, moderada, alta o prioritaria. «Prioritaria» (más de 70) solo aparece cuando, además de señales muy marcadas, han pasado más de 7 días desde la última sesión: sin eso el índice no pasa de 65. Más de 14 días sin sesión sitúan el índice, como mínimo, en «moderada», y la ausencia pesa más a partir de 30 días. En los Días 1–12 no se valoran las medias (son un punto de partida) y con estado «Baja» no se calcula.' },
-      { titulo: 'Semáforo de seguimiento', texto: 'Visible a partir del Día 46. Compara las dos últimas sesiones (solo las variables evaluadas en ambas) y los días sin sesión para indicar el nivel de seguimiento: normal, reforzado o prioritario. Una bajada de menos de 0,3 puntos se considera variación normal entre sesiones y no cambia el color. No predice si la persona seguirá.' },
+      { titulo: 'Seguimiento', texto: 'Dentro de la tarjeta de atención, a partir del Día 46. Compara las dos últimas sesiones (solo las variables evaluadas en ambas) y los días sin sesión para indicar el seguimiento que conviene: normal, reforzado o prioritario. Una bajada de menos de 0,3 puntos se considera variación normal entre sesiones. No predice si la persona seguirá.' },
       { titulo: 'Señales de alarma', texto: 'Señales observables en esta fase. Márcalas si las has detectado: el resumen indica la urgencia del seguimiento. No se guardan con la sesión ni cambian el índice de atención.' },
     ],
     siguiente: 'Acompañamiento — escribe tu lectura y lo que vas a trabajar.',
@@ -2095,7 +2078,7 @@ const AYUDA_TABS = [
     icon: '🏢',
     desc: 'Resumen, historial y evolución de todos los captadores del equipo.',
     secciones: [
-      { titulo: 'Resumen', texto: 'Tabla con todos los captadores guardados: estado, medias de técnica y hábitos, fase, nivel de atención, semáforo, sesiones y última sesión. Filtra por nombre, provincia o estado. Pulsa una fila para empezar una sesión nueva con esa persona; para corregir una sesión pasada, cárgala desde Historial.' },
+      { titulo: 'Resumen', texto: 'Tabla con todos los captadores guardados: estado, medias de técnica y hábitos, fase, nivel de atención, sesiones y última sesión. Filtra por nombre, provincia o estado. Pulsa una fila para empezar una sesión nueva con esa persona; para corregir una sesión pasada, cárgala desde Historial.' },
       { titulo: 'Historial', texto: 'El único lugar para recuperar sesiones guardadas, agrupadas por persona: por NIP cuando lo tienen y, si no, por nombre. Busca por nombre, NIP o provincia; cada sesión muestra fecha, medias, fase y su registro. Puedes cargarla para consultarla o actualizarla, eliminarla, empezar una sesión nueva de esa persona o ver su evolución. También se abre desde el menú «Más acciones».' },
       { titulo: 'Evolución', texto: 'Gráfico de línea con la evolución de técnica y hábitos a lo largo del tiempo, detalle por variable de cada sesión y progresión de fase.' },
     ],
@@ -2129,7 +2112,7 @@ const AYUDA_GENERAL = {
     { titulo: 'Informe de la sesión (PDF)', texto: 'En «Más acciones › Informe de la sesión (PDF)». Si hay cambios sin guardar, cada página lleva la marca «Borrador». Es de uso interno: contiene datos personales y valoraciones, compártelo solo con quien lo necesite (RP/RE). La primera vez necesita conexión a internet para preparar el generador.' },
     { titulo: 'Recursos y plantillas', texto: 'En «Más acciones › Recursos»: la biblioteca de creencias con su intervención y las plantillas por fase. Puedes guardar tus propios textos como plantillas; también entran en la copia de seguridad.' },
     { titulo: 'Instalar en el móvil', texto: 'En iPhone: Safari › Compartir › «Añadir a pantalla de inicio». Se abre como una app, pero necesita conexión para abrirse; tus datos siguen siendo los de este dispositivo.' },
-    { titulo: 'Glosario', texto: 'NIP: identificador Wesser del captador/a; agrupa sus sesiones. RE/RP: responsable de equipo / de zona. F1–F6: fases de integración (Día 1–5, 6–12, 13–25, 26–45, 46–90 y más de 90). Índice de atención: número de 0 a 100 que orienta, no predice una baja. Semáforo: nivel de seguimiento a partir del Día 46. Foco: la variable de la evaluación en la que se centra la intervención.' },
+    { titulo: 'Glosario', texto: 'NIP: identificador Wesser del captador/a; agrupa sus sesiones. RE/RP: responsable de equipo / de zona. F1–F6: fases de integración (Día 1–5, 6–12, 13–25, 26–45, 46–90 y más de 90). Índice de atención: número de 0 a 100 que orienta, no predice una baja. Seguimiento: normal, reforzado o prioritario, a partir del Día 46, dentro de la tarjeta de atención. Foco: la variable de la evaluación en la que se centra la intervención.' },
   ],
   siguiente: null,
 };
@@ -3068,7 +3051,7 @@ function irA(tab, id) {
 // ── NAVEGACIÓN DENTRO DE UNA PESTAÑA ──
 // Índice de bloques (solo los presentes en ese momento) y botón «Arriba». Sin desplazamiento animado.
 const INDICE_BLOQUES = {
-  3: [['diagCard','Lectura'], ['lmiSection','Qué haría'], ['riesgoCard','Atención'], ['semaforoCard','Semáforo'], ['senalesCard','Señales']],
+  3: [['diagCard','Lectura'], ['lmiSection','Qué haría'], ['riesgoCard','Atención'], ['senalesCard','Señales']],
   5: [['criteriosCard','Criterios'], ['mzResultado','Lo que indican'], ['checklistSection','Checklist']],
 };
 function altoCabecera() {
@@ -4019,8 +4002,6 @@ function renderDashboard(){
     const est=latest.estado&&ESTADOS[latest.estado]?ESTADOS[latest.estado]:null;
     const estHtml=est?`<span class="status-pill ${est.cls}">${est.label}</span>`:`<span class="status-pill sp-none">Sin estado</span>`;
     const riesgo = calcRiesgo(sessions, latest.estado||'');
-    const sc = calcSemaforo(sessions, latest.faseSelected, latest.estado||'');
-    const semaTxt = { verde:'Verde', amarillo:'Ámbar', rojo:'Rojo' };
     return`<tr onclick="cargarYAbrir('${idAttr(latest._id)}')">
       <td><button type="button" class="dash-row-btn" onclick="event.stopPropagation();cargarYAbrir('${idAttr(latest._id)}')">${esc(nombre)}</button>
         <div class="dash-sub">${ic('map','ic-xs')}${esc(latest.provincia||'—')}${latest.nip?' · NIP '+esc(latest.nip):''}</div></td>
@@ -4029,7 +4010,6 @@ function renderDashboard(){
       <td>${hA?`<span class="score-pill ${pillClass(hA)}">${miniBar(hA)} ${hA}</span>`:'<span class="meta">—</span>'}</td>
       <td>${faseObj?`<span class="fase-badge" data-tone="${FASE_TONO[faseObj.id]||'slate'}">${esc(faseObj.label)}</span>`:'<span class="meta">—</span>'}</td>
       <td>${riesgoHtml(riesgo, true)}</td>
-      <td>${sc ? `<span class="sema-cell"><span class="sema-dot sema-${sc}"></span>${semaTxt[sc]}</span>` : '<span class="meta">No aplica</span>'}</td>
       <td class="num-cell">${sessions.length}</td>
       <td class="meta">${esc(formatFecha(latest.fecha))}</td>
     </tr>`;
@@ -7055,41 +7035,29 @@ function evaluarSemaforo(sessions, faseId, estado, opts) {
   return { color, senales, delta, comparables: evo.comparables, diasSin,
            estadoManual: ESTADOS[estado] ? { id: estado, label: ESTADOS[estado].label } : null };
 }
-function calcSemaforo(sessions, faseId, estado, opts) {
-  const r = evaluarSemaforo(sessions, faseId, estado, opts);
-  return r ? r.color : null;
-}
 
+// Seguimiento (desde el Día 46): conclusión de evaluarSemaforo dentro de la tarjeta de atención, sin color propio
 function renderSemaforo() {
-  const card = document.getElementById('semaforoCard');
-  if (!card) return;
+  const box = document.getElementById('riesgoSeguimiento');
+  if (!box) return;
+  const ocultar = () => { box.hidden = true; box.innerHTML = ''; };
   const nombre = (document.getElementById('d_captador')?.value||'').trim();
   const faseId = faseSelected;
   const estado = document.getElementById('d_estado')?.value||'';
-  if (!nombre || !faseId) { card.classList.remove('visible'); return; }
+  if (!nombre || !faseId) return ocultar();
 
   const dSem = recopilarDatos();
   const hayEval = Object.keys(ALL_VARS_LABELS).some(k => hasScore(dSem, k));
   // Consulta de una sesión que no es la última: solo las sesiones hasta esa intervención, sin contar días hasta hoy
   const { sessions, historica } = sesionesHastaActual(nombre, dSem, hayEval);
   const ev = evaluarSemaforo(sessions, faseId, estado, { historica });
-  if (!ev) { card.classList.remove('visible'); return; }
-
-  card.classList.add('visible');
+  if (!ev) return ocultar();
   const cfg = SEMAFORO_CONFIG[ev.color];
-  const tones = { verde:'ok', amarillo:'warn', rojo:'bad' };
-  const nombreColor = { verde:'Verde', amarillo:'Ámbar', rojo:'Rojo' };
-  card.setAttribute('data-tone', tones[ev.color] || 'slate');
-  const faseLabel = FASES.find(f => f.id === faseId)?.label || '';
-  document.getElementById('semaforoIcono').innerHTML = ic('traffic');
-  document.getElementById('semaforoTitle').textContent = nombreColor[ev.color] + ' · ' + cfg.title;
-  document.getElementById('semaforoDias').textContent = faseLabel + ' · comparación de ' + ev.comparables + ' variables con la sesión anterior' + (historica ? ' · consulta del historial' : '');
-  const iconoSenal = { critica:'alert', atencion:'warn', positiva:'trend' };
-  document.getElementById('semaforoAccion').innerHTML = cfg.accion +
-    (ev.senales.length ? '<ul class="riesgo-factores" style="margin-top:12px">' + ev.senales.map(s =>
-      '<li class="riesgo-factor">' + ic(s.temporal ? 'calendar' : iconoSenal[s.tipo]) + '<span>' + esc(s.label) + '</span></li>').join('') + '</ul>' : '') +
-    (ev.estadoManual ? '<p class="meta" style="margin-top:8px">Estado marcado por el responsable: «' + esc(ev.estadoManual.label) + '». Se muestra como contexto; no cambia el color.</p>' : '') +
-    '<p class="meta" style="margin-top:8px">Indicador de seguimiento según las señales disponibles. No predice si la persona seguirá.</p>';
+  box.hidden = false;
+  box.innerHTML = '<p class="eyebrow">Seguimiento · desde el Día 46</p>' +
+    '<p class="riesgo-seguimiento-titulo">' + esc(cfg.title) + '</p>' +
+    '<p>' + esc(cfg.accion) + '</p>' +
+    '<p class="meta">Compara ' + ev.comparables + ' variables con la sesión anterior' + (historica ? ' (consulta del historial)' : '') + '. No predice si la persona seguirá.</p>';
 }
 
 // ── INDICADOR DÍAS EN FASE ──
