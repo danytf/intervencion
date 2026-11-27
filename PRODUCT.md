@@ -35,7 +35,14 @@ Orienta sin predecir: un índice de atención, no una probabilidad de baja; las 
 - Textos libres: máximo 10.000 caracteres por campo, el mismo límite al escribir, al guardar y al importar; nunca se recortan en silencio.
 - Varias pestañas abiertas: al guardar se fusionan los cambios en tres vías.
 - Los bloques de contenido (PLANTILLAS, BIBLIOTECA, GUIA_FASES, MATRIZ_REGLAS…) son datos de producto; se adaptan al mostrarlos, no se reescriben.
-- Pendientes ya identificados, sin decidir: calibrar los pesos y umbrales del índice de atención. Las señales de alarma observadas se marcan en Acompañamiento y se guardan con la sesión (esquema 4); no suman al índice. La copia de seguridad incluye las plantillas propias; al importar se añaden a las del dispositivo sin sustituirlas.
+- Un solo indicador de atención: el índice (0–100) y, desde el Día 46, el seguimiento que conviene (normal, reforzado o prioritario) en la misma tarjeta y en una sola columna de Equipo.
+- Las señales de alarma observadas se marcan en Acompañamiento y se guardan con la sesión (esquema 4); salen en el PDF y no suman al índice.
+- La copia de seguridad incluye las plantillas propias; al importar se añaden a las del dispositivo sin sustituirlas.
+- Pendientes ya identificados, sin decidir: calibrar los pesos y umbrales del índice de atención con casos reales; cifras de referencia de la guía (socios por semana, paradas) pendientes de fuente interna; traslado al servidor de la empresa.
+
+## Estado
+
+Versión 1.0 (27-11-2026): funcionalmente cerrada tras la auditoría final de sencillez. Solo se cambia por una incidencia real en uso, por lo que salga del piloto con 1–3 responsables o por la calibración del índice.
 
 ## Brand Commitments
 
