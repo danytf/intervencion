@@ -3670,8 +3670,9 @@ function generarPDF(){
 
   // Toast de progreso
   toast('Generando PDF…', {tono:'info', ms:8000});
-  const _finalizarPDF = (ok) => {
-    toast(ok ? 'PDF descargado' : 'No se ha podido generar el PDF. Vuelve a intentarlo.', {tono: ok ? 'ok' : 'error', ms: ok ? 3000 : 5000});
+  const _finalizarPDF = (ok, quitados) => {
+    if (ok && quitados && quitados.size) toast('PDF descargado. Se han quitado del PDF estos símbolos, que no puede mostrar: ' + [...quitados].slice(0, 8).join(' ') + (quitados.size > 8 ? '…' : '') + '. En la app siguen igual.', {tono:'warn', ms:7000});
+    else toast(ok ? 'PDF descargado' : 'No se ha podido generar el PDF. Vuelve a intentarlo.', {tono: ok ? 'ok' : 'error', ms: ok ? 3000 : 5000});
   };
 
   // Detectar jsPDF
@@ -3721,8 +3722,12 @@ function generarPDF(){
   // La Helvetica del PDF solo tiene los caracteres de WinAnsi: «−» y «→» salían como «"» y «!'», y la línea entera
   // quedaba con las letras separadas y se salía del margen. Se sustituyen por equivalentes que sí tiene al medir,
   // partir y escribir el texto (la app y los datos guardados no cambian)
-  { const SUST = { '−':'-', '→':'->', '≤':'<=', '≥':'>=' };
-    const pdfTxt = v => typeof v === 'string' ? v.replace(/[−→≤≥]/g, c => SUST[c]) : Array.isArray(v) ? v.map(pdfTxt) : v;
+  const simbolosQuitados = new Set();   // distintos, para decir cuáles en el aviso
+  { const SUST = { '−':'-', '→':'->', '≤':'<=', '≥':'>=', '✓':'-', '✔':'-', '✗':'x', '✘':'x', '←':'<-', '≠':'!=', '≈':'~' };
+    // Lo que la Helvetica del PDF sabe escribir: ASCII, Latin-1 y los signos tipográficos de WinAnsi (€ … – — « » ‘ ’ “ ” •)
+    const NO_WINANSI = /[^\n\r\t\x20-\x7E\xA0-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/gu;
+    const quitar = t => t.replace(NO_WINANSI, c => { if (SUST[c]) return SUST[c]; if (!/[\u200d\ufe0e\ufe0f]/.test(c)) simbolosQuitados.add(c); return ''; });
+    const pdfTxt = v => typeof v === 'string' ? quitar(v) : Array.isArray(v) ? v.map(pdfTxt) : v;
     const text = doc.text.bind(doc), split = doc.splitTextToSize.bind(doc), ancho = doc.getTextWidth.bind(doc);
     doc.text = (t, ...r) => text(pdfTxt(t), ...r);
     doc.splitTextToSize = (t, ...r) => split(pdfTxt(t), ...r);
@@ -3914,7 +3919,7 @@ function generarPDF(){
   sec('2. T\u00c9CNICA \u2014 VALORACI\u00d3N',AZUL);
   TECNICA_VARS.forEach((v,i)=>row(v, d['t_'+i]));
   if(tAvgCur>0){ chk(7);doc.setFillColor(...CLARO);doc.rect(M-2,y-4,cw+4,7,'F');
-    doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(...AZUL);doc.text('MEDIA: '+tAvgCur.toFixed(1)+'/5',M,y);y+=9; }
+    doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(...AZUL);doc.text('MEDIA: '+fmt1(tAvgCur)+'/5',M,y);y+=9; }
   const ip=[1,2,3,4,5,6,7,8,9].map(i=>d['ip'+i]).filter(Boolean);
   if(ip.length){ chk(5+8);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...GRIS);doc.text('INTERVENCIONES:',M,y);y+=5;blk(ip); } y+=3;
 
@@ -3922,7 +3927,7 @@ function generarPDF(){
   sec('3. H\u00c1BITOS \u2014 VALORACI\u00d3N',AZUL);
   HABITOS_VARS.forEach((v,i)=>row(i===6 && esH6Historico(d) ? H6_ANTIGUO+' (significado anterior; no se usa en las lecturas)' : v, d['h_'+i]));
   if(hAvgCur>0){ chk(7);doc.setFillColor(...CLARO);doc.rect(M-2,y-4,cw+4,7,'F');
-    doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(...AZUL);doc.text('MEDIA: '+hAvgCur.toFixed(1)+'/5',M,y);y+=9; }
+    doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(...AZUL);doc.text('MEDIA: '+fmt1(hAvgCur)+'/5',M,y);y+=9; }
   const ih=[1,2,3,4,5,6].map(i=>d['ih'+i]).filter(Boolean);
   if(ih.length){ chk(5+8);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...GRIS);doc.text('INTERVENCIONES:',M,y);y+=5;blk(ih); } y+=3;
 
@@ -3980,7 +3985,7 @@ function generarPDF(){
       const es=s.estado&&ESTADOS[s.estado]?ESTADOS[s.estado].label:'\u2014';
       if(i%2===0){doc.setFillColor(248,247,245);doc.rect(M-2,y-4,cw+4,6,'F');}
       doc.setFontSize(7.5);doc.setFont('helvetica','normal');doc.setTextColor(...NEG);
-      [formatFecha(s.fecha),tA,hA,gA,fl,es].forEach((v,j)=>{
+      [formatFecha(s.fecha),tA,hA,gA,fl,es].map(v=>/^\d+\.\d$/.test(v)?v.replace('.',','):v).forEach((v,j)=>{
         let x=M;for(let k=0;k<j;k++)x+=cw2[k];
         doc.text(ajustar(v, cw2[j]-2),x,y);});
       y+=6; }); y+=4; }
@@ -3994,7 +3999,7 @@ function generarPDF(){
     doc.text('USO INTERNO \u00b7 Contiene datos personales y valoraciones \u00b7 P\u00e1g '+p+' de '+pages+' \u00b7 Generado el '+formatFecha(aISO(new Date())),W/2,292,{align:'center'});
   }
 
-  try{ doc.save('informe_'+captadorNombre.replace(/\s+/g,'_')+'_'+(fechaISOValida(d.fecha)?d.fecha:aISO(new Date()))+(esBorrador?'_BORRADOR':'')+'.pdf'); _finalizarPDF(true); }
+  try{ doc.save('informe_'+captadorNombre.replace(/\s+/g,'_')+'_'+(fechaISOValida(d.fecha)?d.fecha:aISO(new Date()))+(esBorrador?'_BORRADOR':'')+'.pdf'); _finalizarPDF(true, simbolosQuitados); }
   catch(e){ _finalizarPDF(false); }
 }
 
