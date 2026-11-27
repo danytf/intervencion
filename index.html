@@ -623,8 +623,6 @@ input[type=date]{scroll-margin-top:96px;}
   font-family:var(--font-brand);font-size:var(--t-xs);font-weight:600;color:var(--ink-2);}
 .estado-item .ic{width:14px;height:14px;}
 .estado-item[data-ok="1"]{color:var(--ok);}
-.estado-item[data-pend="1"]{color:var(--warn, #B45309);}
-span.estado-item{border-style:dashed;}
 .flujo-sig{margin-top:var(--s-5);display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s-3);}
 .flujo-sig .meta{flex:1;min-width:180px;}
 .registro-campos .eyebrow-row{margin:0;}
@@ -3184,9 +3182,7 @@ function renderFlujo() {
       item(datosOk, datosOk ? 'Datos' : !e.nombre ? 'Datos: falta el nombre' : 'Datos: falta la fecha de comienzo', 0, !e.nombre ? 'd_captador' : 'd_fechainicio', 'Datos del captador/a' + (datosOk ? ', completos' : ', incompletos')) +
       item(e.nEval >= 4, 'Evaluación ' + (e.nEval ? e.nEval + (e.nEval === 1 ? ' variable' : ' variables') : '—'), 1, null, 'Evaluación: ' + e.nEval + ' variables puntuadas') +
       item(e.nReg > 0, 'Registro ' + (e.nReg ? e.nReg + ' de ' + REGISTRO_CAMPOS.length : '—'), 2, 'h-registro', 'Registro de la sesión: ' + e.nReg + ' de ' + REGISTRO_CAMPOS.length + ' campos') +
-      item(e.nCrit === 4, e.decision, 5, 'h-criterios', e.decision) +
-      '<span class="estado-item"' + (e.pendiente ? ' data-pend="1"' : e.guardada ? ' data-ok="1"' : '') + '>' +
-        (e.pendiente ? (e.guardada ? 'Cambios sin guardar' : 'Sin guardar') : e.guardada ? ic('check') + 'Guardada' : 'Sin guardar') + '</span>';
+      item(e.nCrit === 4, e.decision, 5, 'h-criterios', e.decision);
   }
   // Estado en la cabecera del móvil: un estado (texto), no una acción; vacío si la sesión está vacía
   const he = document.getElementById('hdrEstado');
