@@ -394,16 +394,10 @@ input[type=date]{scroll-margin-top:96px;}
 .identidad-lista{margin:var(--s-2) 0;padding-left:1.1em;display:grid;gap:var(--s-2);}
 .identidad-lista .btn{margin-top:4px;}
 
-/* ══════════ CAPTADOR: fase y antigüedad ══════════ */
-.dias-fase-block{display:flex;align-items:center;gap:var(--s-4);}
+/* ══════════ Cifras ══════════ */
 .cifra{font-family:var(--font-brand);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--tone-ink,var(--ink));}
 .cifra-xl{font-size:var(--t-3xl);}
 .cifra-unit{display:block;margin-top:4px;font-family:var(--font-brand);font-size:var(--t-2xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);}
-.dias-fase-num{flex-shrink:0;min-width:72px;text-align:center;padding:var(--s-3);border-radius:var(--r-md);background:var(--tone-soft);}
-.dias-fase-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
-.dias-fase-nombre{font-family:var(--font-brand);font-size:var(--t-lg);font-weight:700;color:var(--ink);}
-.dias-fase-rango{font-size:var(--t-sm);color:var(--ink-3);}
-.dias-fase-info .status-pill{align-self:flex-start;margin-top:4px;}
 
 /* ══════════ ACOMPAÑAMIENTO ══════════ */
 .fd-hero{display:flex;align-items:center;gap:var(--s-5);}
@@ -2058,7 +2052,7 @@ const AYUDA_TABS = [
       { titulo: 'Sesión nueva o sesión guardada', texto: 'La tarjeta superior indica si estás registrando una sesión nueva o editando una guardada. «Guardar» añade una sesión nueva al historial; «Actualizar» guarda los cambios en la sesión cargada. Para registrar otra sesión de la misma persona usa «Nueva sesión de este captador/a»: conserva sus datos y deja en blanco evaluación, registro y decisión.' },
       { titulo: 'Datos del captador/a', texto: 'Nombre completo, NIP (identificador Wesser), responsable directo y provincia. Las sesiones con el mismo NIP forman un solo historial aunque el nombre se escriba distinto. Las sesiones sin NIP se agrupan por nombre, y una sesión con NIP no se junta con las que no lo tienen.' },
       { titulo: 'Fecha de comienzo', texto: 'Fecha en que el captador/a inició su actividad. Permite calcular automáticamente la fase actual (F1–F6) y los días de antigüedad.' },
-      { titulo: 'Badge de fase', texto: 'Se actualiza solo al introducir la fecha de comienzo. Muestra los días activos, la fase actual, el rango de días de esa fase y el estado del captador/a.' },
+      { titulo: 'Fase', texto: 'Se calcula con la fecha de comienzo y la de la sesión, y se muestra en Acompañamiento. Si la fecha de comienzo es posterior a la de la sesión, aquí aparece un aviso.' },
       { titulo: 'Fecha de la sesión', texto: 'Fecha de esta sesión concreta. Puede ser diferente al día de hoy si se rellena a posteriori.' },
       { titulo: 'Estado', texto: 'Situación actual del captador/a: En progreso, Estancado, En riesgo o Baja. Se muestra como contexto junto al índice de atención y al semáforo; no cambia su cálculo, salvo «Baja»: entonces no se calculan ni el índice ni el semáforo.' },
     ],
@@ -7113,22 +7107,8 @@ function actualizarDiasFase() {
       '<div><strong>Esta sesión no tiene fase registrada.</strong> Se muestra tal como se guardó. Si cambias la fecha de comienzo o la de la sesión, la fase se calculará con ellas.</div></div>';
     return;
   }
-  const fl = FASES.find(f => f.id === faseMostrada);
-  const [min, max] = FASE_RANGOS[faseMostrada] || [1, 999];
-  const rangoLabel = max >= 999 ? 'Día ' + min + ' en adelante' : 'Días ' + min + ' a ' + max;
-  const estado = document.getElementById('d_estado')?.value || '';
-  const est = ESTADOS[estado];
-
-  wrap.innerHTML =
-    '<section class="card dias-fase-block" data-tone="' + (FASE_TONO[faseMostrada] || 'slate') + '" aria-label="Días en el proceso y fase de esta sesión">' +
-      '<div class="dias-fase-num"><span class="cifra cifra-xl">' + calc.dias + '</span><span class="cifra-unit">días</span></div>' +
-      '<div class="dias-fase-info">' +
-        '<p class="eyebrow">Fase en esta sesión</p>' +
-        '<div class="dias-fase-nombre">' + esc(fl ? fl.label : faseMostrada) + '</div>' +
-        '<div class="dias-fase-rango">' + rangoLabel + '</div>' +
-        (est ? '<span class="status-pill ' + est.cls + '">' + esc(est.label) + '</span>' : '') +
-      '</div>' +
-    '</section>';
+  // La fase se muestra en Acompañamiento; aquí solo los avisos sobre las fechas
+  wrap.innerHTML = '';
 }
 
 
