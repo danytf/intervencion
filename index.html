@@ -988,9 +988,7 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
   <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/></symbol>
   <symbol id="i-pause-oct" viewBox="0 0 24 24"><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M10 9v6"/><path d="M14 9v6"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
-  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12"/><path d="M6 21h12"/><path d="M7 3c0 5 5 6 5 9s-5 4-5 9"/><path d="M17 3c0 5-5 6-5 9s5 4 5 9"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
 </svg>
 
 <!-- Región viva para lectores de pantalla -->
@@ -1843,7 +1841,6 @@ const TONO_COLOR = {
 };
 function tono(color) { return TONO_COLOR[String(color || '').toLowerCase()] || 'slate'; }
 const FASE_TONO  = { f1:'blue', f2:'blue', f3:'amber', f4:'green', f5:'green', f6:'slate' };
-const ESTADO_TONO = { progreso:'ok', estancado:'warn', riesgo:'bad', baja:'neutral' };
 const RIESGO_TONO = { bajo:'ok', moderado:'warn', alto:'bad', critico:'bad', baja:'neutral' };
 const URG = { alta:{ tone:'bad', label:'Urgente' }, media:{ tone:'warn', label:'Esta semana' }, normal:{ tone:'blue', label:'A trabajar' } };
 
