@@ -42,6 +42,11 @@ Orienta sin predecir: un índice de atención, no una probabilidad de baja; las 
 - La copia de seguridad incluye las plantillas propias; al importar se añaden a las del dispositivo sin sustituirlas.
 - Pendientes ya identificados, sin decidir: calibrar los pesos y umbrales del índice de atención con casos reales (incluido alinear la bajada entre sesiones: el índice la cuenta desde 0,5 y 1 puntos y el seguimiento desde 0,8, así que pueden coincidir «Atención moderada» y «Seguimiento prioritario»; los niveles están en `nivelRiesgo`: 15/40/70); cifras de referencia de la guía (socios por semana, paradas) pendientes de fuente interna; traslado al servidor de la empresa.
 
+## Documentación y pruebas
+
+- `docs/METODOLOGIA.md`: reglas de lectura R0–R14 y su precedencia, pesos y umbrales del índice, seguimiento, señales y matriz de decisión, y lo pendiente de calibrar.
+- `tests/`: batería de regresión (Playwright y axe-core en Chromium, Firefox y WebKit) con referencia fija del motor; ver `tests/README.md`.
+
 ## Estado
 
 Versión 1.0.2 (27-11-2026): funcionalmente cerrada tras la auditoría final de sencillez, las correcciones de la auditoría externa (datos en iPhone, datos dañados, límites de nombre y NIP, PDF) y una auditoría de 12 capas (integridad, seguridad, privacidad, datos, almacenamiento, motor, PDF, teclado, adaptación visual, rendimiento, textos y publicación). Al pasar al servidor de la empresa: enviar la CSP como cabecera HTTP con `frame-ancestors 'none'`. Solo se cambia por una incidencia real en uso, por lo que salga del piloto con 1–3 responsables o por la calibración del índice.
