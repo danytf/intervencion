@@ -28,9 +28,11 @@ Orienta sin predecir: un índice de atención, no una probabilidad de baja; las 
 ## Capabilities and Constraints
 
 - La app es un único `index.html`, sin servidor y sin ficheros aparte. Publicada en GitHub Pages (repo danytf/intervencion, rama main).
-- Instalación en el móvil: el manifiesto se genera dentro del propio fichero y existe el aviso «Instalar Wesser». No hay service worker (el antiguo intento de registrarlo desde un Blob, que ningún navegador aceptaba, se retiró). Queda descartado ampliarlo: ni modo sin conexión real ni service worker o manifiesto en ficheros aparte.
-- Publicación: `noindex` y una política de seguridad de contenido (meta CSP) sin conexiones salientes (`connect-src 'none'`); lo único externo es el script de jsPDF 4.2.1 desde cdnjs (la 2.5.1 tenía avisos de seguridad publicados; la app solo usa `text`, `rect` y el logo fijo), con integridad fijada (SRI sha512). Si se cambia de versión de jsPDF hay que actualizar el hash. El repositorio es público: no hay datos personales, pero sí la metodología interna (plantillas, biblioteca, criterios).
+- Instalación en el móvil: el manifiesto se genera dentro del propio fichero y existe el aviso «Instalar Wesser» (Android/Chrome). En iPhone, Safari puede borrar los datos tras 7 días sin abrir la web y la app instalada guarda sus datos aparte de Safari: en Safari sin instalar se avisa de instalarla antes de empezar, la ayuda explica cómo pasar los datos (exportar en Safari, importar en la app) y tras guardar se pide almacenamiento persistente. El piloto debe hacerse con la app instalada desde el primer día. No hay service worker (el antiguo intento de registrarlo desde un Blob, que ningún navegador aceptaba, se retiró). Queda descartado ampliarlo: ni modo sin conexión real ni service worker o manifiesto en ficheros aparte.
+- Publicación: `noindex` y una política de seguridad de contenido (meta CSP) sin conexiones salientes (`connect-src 'none'`); lo único externo es el script de jsPDF 4.2.1 desde cdnjs (`script-src` limitado a la ruta exacta del fichero) (la 2.5.1 tenía avisos de seguridad publicados; la app solo usa `text`, `rect` y el logo fijo), con integridad fijada (SRI sha512). Si se cambia de versión de jsPDF hay que actualizar el hash. El repositorio es público: no hay datos personales, pero sí la metodología interna (plantillas, biblioteca, criterios).
 - Los datos viven solo en el `localStorage` de ese navegador. Un fallo de lectura o datos dañados (incluido un contenido `null`) nunca se toman por «no hay datos» ni se sobrescriben.
+- Si hay sesiones con más de 14 días sin copia de seguridad, se recuerda al abrir la app (como mucho, una vez al día).
+- Si los datos guardados están dañados, desde Copia de seguridad se pueden descargar tal cual y, tras confirmarlo dos veces, empezar de cero.
 - Mientras se edita, un borrador se guarda en `localStorage` y se ofrece recuperarlo al volver (en iPhone sustituye al aviso al cerrar la página). Si no se puede escribir, se avisa.
 - Textos libres: máximo 10.000 caracteres por campo, el mismo límite al escribir, al guardar y al importar; nunca se recortan en silencio.
 - Varias pestañas abiertas: al guardar se fusionan los cambios en tres vías.
@@ -38,11 +40,11 @@ Orienta sin predecir: un índice de atención, no una probabilidad de baja; las 
 - Un solo indicador de atención: el índice (0–100) y, desde el Día 46, el seguimiento que conviene (normal, reforzado o prioritario) en la misma tarjeta y en una sola columna de Equipo.
 - Las señales de alarma observadas se marcan en Acompañamiento y se guardan con la sesión (esquema 4); salen en el PDF y no suman al índice.
 - La copia de seguridad incluye las plantillas propias; al importar se añaden a las del dispositivo sin sustituirlas.
-- Pendientes ya identificados, sin decidir: calibrar los pesos y umbrales del índice de atención con casos reales; cifras de referencia de la guía (socios por semana, paradas) pendientes de fuente interna; traslado al servidor de la empresa.
+- Pendientes ya identificados, sin decidir: calibrar los pesos y umbrales del índice de atención con casos reales (incluido alinear la bajada entre sesiones: el índice la cuenta desde 0,5 y 1 puntos y el seguimiento desde 0,8, así que pueden coincidir «Atención moderada» y «Seguimiento prioritario»; los niveles están en `nivelRiesgo`: 15/40/70); cifras de referencia de la guía (socios por semana, paradas) pendientes de fuente interna; traslado al servidor de la empresa.
 
 ## Estado
 
-Versión 1.0 (27-11-2026): funcionalmente cerrada tras la auditoría final de sencillez. Solo se cambia por una incidencia real en uso, por lo que salga del piloto con 1–3 responsables o por la calibración del índice.
+Versión 1.0.1 (27-11-2026): funcionalmente cerrada tras la auditoría final de sencillez y las correcciones de la auditoría externa (datos en iPhone, datos dañados, límites de nombre y NIP, PDF). Solo se cambia por una incidencia real en uso, por lo que salga del piloto con 1–3 responsables o por la calibración del índice.
 
 ## Brand Commitments
 
