@@ -2800,18 +2800,20 @@ function textosDemasiadoLargos(d, soloEditables) {
   const legado = new Set(NOTAS_ANTERIORES.map(x => x.k));
   return modeloFicha().textos.filter(k => (!soloEditables || !legado.has(k)) && typeof d[k] === 'string' && d[k].length > MAX_TEXTO);
 }
+const LIMITES_CAMPO = { d_captador: 100, d_nip: 30 };   // los mismos que valida la importación
+function limiteDe(el) { return LIMITES_CAMPO[el.id] || MAX_TEXTO; }
 function aplicarLimiteTexto() {
-  document.querySelectorAll('main textarea, main input[type=text]').forEach(el => {
-    if (el.id !== 'd_captador' && el.id !== 'd_nip') el.maxLength = MAX_TEXTO;
-  });
+  document.querySelectorAll('main textarea, main input[type=text]').forEach(el => { el.maxLength = limiteDe(el); });
 }
 // Al llegar al límite (escribiendo o pegando) se avisa: lo que pasa de ahí no entra
 const _avisoLimite = new WeakSet();
 document.addEventListener('input', e => {
   const el = e.target;
-  if (!el || el.maxLength !== MAX_TEXTO) return;
-  if (el.value.length >= MAX_TEXTO) {
-    if (!_avisoLimite.has(el)) { _avisoLimite.add(el); toast('«' + nombreCampo(el.id) + '» admite como máximo ' + MAX_TEXTO.toLocaleString('es-ES') + ' caracteres: lo que pase de ahí no se añade.', {tono:'warn', ms:6000}); }
+  if (!el || !el.matches || !el.matches('main textarea, main input[type=text]')) return;
+  const max = limiteDe(el);
+  if (el.maxLength !== max) return;
+  if (el.value.length >= max) {
+    if (!_avisoLimite.has(el)) { _avisoLimite.add(el); toast('«' + nombreCampo(el.id) + '» admite como máximo ' + max.toLocaleString('es-ES') + ' caracteres: lo que pase de ahí no se añade.', {tono:'warn', ms:6000}); }
   } else _avisoLimite.delete(el);
 });
 
@@ -3227,14 +3229,21 @@ function pedirPersistencia() {
 }
 function guardarFicha() {
   const data=recopilarDatos();
-  data.captador = (data.captador||'').trim().slice(0,100);
+  data.captador = (data.captador||'').trim();
+  data.nip = (data.nip||'').trim();
+  for (const [k, max] of [['captador', LIMITES_CAMPO.d_captador], ['nip', LIMITES_CAMPO.d_nip]]) {
+    if (data[k].length > max) {
+      toast('No se ha guardado: «' + nombreCampo(k) + '» tiene ' + data[k].length + ' caracteres y el máximo es ' + max + '. Acórtalo y vuelve a guardar.', {tono:'error', ms:7000});
+      irA(0, 'd_' + k);
+      return;
+    }
+  }
   if(!data.captador) {
     goTab(0);
     toast('Falta el nombre del captador/a. Escríbelo para poder guardar la sesión.', {tono:'warn', ms:4500});
     setTimeout(() => document.getElementById('d_captador')?.focus(), 60);
     return;
   }
-  data.nip = (data.nip||'').trim().slice(0,30);
   const largos = textosDemasiadoLargos(data, true);
   if (largos.length) {
     const k = largos[0], el = document.getElementById(k) || document.getElementById('d_' + k);
