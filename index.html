@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <!-- Los datos no salen del dispositivo: sin conexiones (connect-src 'none'); lo único externo es el script de PDF, con integridad fijada -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; manifest-src blob: data:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; manifest-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="Herramienta de intervención del captador/a – Wesser">
@@ -6282,13 +6282,14 @@ document.addEventListener('DOMContentLoaded', function() {
 // ══════════════════════════════════════════
 
 const RIESGO_NIVELES = {
-  baja:     { label:'Baja · sin índice',    cls:'rb-nd',       fill:'',               color:'#646C69', max:null },
-  bajo:     { label:'Atención baja',        cls:'rb-bajo',     fill:'rfill-bajo',     color:'#2a7d4f', max:25 },
-  moderado: { label:'Atención moderada',    cls:'rb-moderado', fill:'rfill-moderado', color:'#856404', max:50 },
-  alto:     { label:'Atención alta',        cls:'rb-alto',     fill:'rfill-alto',     color:'#e65100', max:75 },
-  critico:  { label:'Atención prioritaria', cls:'rb-critico',  fill:'rfill-critico',  color:'#d4342a', max:100 },
+  baja:     { label:'Baja · sin índice',    cls:'rb-nd',       fill:'',               color:'#646C69' },
+  bajo:     { label:'Atención baja',        cls:'rb-bajo',     fill:'rfill-bajo',     color:'#2a7d4f' },
+  moderado: { label:'Atención moderada',    cls:'rb-moderado', fill:'rfill-moderado', color:'#856404' },
+  alto:     { label:'Atención alta',        cls:'rb-alto',     fill:'rfill-alto',     color:'#e65100' },
+  critico:  { label:'Atención prioritaria', cls:'rb-critico',  fill:'rfill-critico',  color:'#d4342a' },
 };
 
+// Umbrales de los niveles del índice (los únicos: calibrar aquí)
 function nivelRiesgo(score) {
   if (score <= 15) return 'bajo';
   if (score <= 40) return 'moderado';
@@ -7205,11 +7206,11 @@ const FASE_RANGOS = {
 
 // Sin fechaRef, a día de hoy (campo Antigüedad); con fechaRef, en esa fecha (la de la sesión del PDF)
 function calcAntiguedad(fechaInicio, fechaRef) {
-  if (!fechaInicio) return '';
-  const inicio = new Date(fechaInicio);
-  const hoy = fechaRef ? new Date(fechaRef) : new Date();
-  if (inicio > hoy) return 'Fecha futura';
-  const dias = Math.max(0, Math.floor((hoy - inicio) / 86400000));
+  if (!fechaISOValida(fechaInicio)) return '';
+  const inicio = fechaLocal(fechaInicio);
+  const hoy = fechaISOValida(fechaRef) ? fechaLocal(fechaRef) : new Date();
+  const dias = numeroDia(hoy) - numeroDia(inicio);
+  if (dias < 0) return 'Fecha futura';
   const semanas = Math.floor(dias / 7);
   const meses = Math.floor(dias / 30);
   const anios = Math.floor(dias / 365);
