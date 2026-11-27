@@ -552,6 +552,19 @@ input[type=date]{scroll-margin-top:96px;}
 .dash-row-btn{font-family:var(--font-brand);font-size:var(--t-md);font-weight:700;color:var(--ink);text-align:left;min-height:32px;}
 .dash-sub{display:flex;align-items:center;gap:4px;font-size:var(--t-xs);color:var(--ink-3);margin-top:2px;}
 .num-cell{font-family:var(--font-brand);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;}
+@media (max-width:599px){
+  .dash-table{min-width:0;}
+  .dash-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .dash-table tbody{display:block;}
+  .dash-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3) var(--s-4);padding:var(--s-4);border-bottom:1px solid var(--line);}
+  .dash-table tbody tr:last-child{border-bottom:none;}
+  .dash-table td{display:block;padding:0;border-bottom:none;min-width:0;}
+  .dash-table td:first-child{grid-column:1 / -1;}
+  .dash-table td:first-child{order:-3;} .dash-table td[data-label="Estado"]{order:-2;} .dash-table td[data-label="Atención"]{order:-1;}
+  .dash-table td[data-label]::before{content:attr(data-label);display:block;margin-bottom:4px;font-family:var(--font-brand);font-size:var(--t-2xs);
+    font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);}
+  .dash-table .num-cell{text-align:left;}
+}
 
 /* Evolución */
 .evo-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3);}
@@ -2081,7 +2094,7 @@ const AYUDA_TABS = [
     icon: '🏢',
     desc: 'Resumen, historial y evolución de todos los captadores del equipo.',
     secciones: [
-      { titulo: 'Resumen', texto: 'Tabla con todos los captadores guardados: estado, medias de técnica y hábitos, fase, nivel de atención, sesiones y última sesión. Filtra por nombre, provincia o estado. Pulsa una fila para empezar una sesión nueva con esa persona; para corregir una sesión pasada, cárgala desde Historial.' },
+      { titulo: 'Resumen', texto: 'Todos los captadores guardados (en el móvil, una tarjeta por persona): estado, nivel de atención, medias de técnica y hábitos, fase, sesiones y última sesión. Filtra por nombre, provincia o estado. Pulsa una persona para empezar una sesión nueva con esa persona; para corregir una sesión pasada, cárgala desde Historial.' },
       { titulo: 'Historial', texto: 'El único lugar para recuperar sesiones guardadas, agrupadas por persona: por NIP cuando lo tienen y, si no, por nombre. Busca por nombre, NIP o provincia; cada sesión muestra fecha, medias, fase y su registro. Puedes cargarla para consultarla o actualizarla, eliminarla, empezar una sesión nueva de esa persona o ver su evolución. También se abre desde el menú «Más acciones».' },
       { titulo: 'Evolución', texto: 'Gráfico de línea con la evolución de técnica y hábitos a lo largo del tiempo, detalle por variable de cada sesión y progresión de fase.' },
     ],
@@ -4010,13 +4023,13 @@ function renderDashboard(){
     return`<tr onclick="cargarYAbrir('${idAttr(latest._id)}')">
       <td><button type="button" class="dash-row-btn" onclick="event.stopPropagation();cargarYAbrir('${idAttr(latest._id)}')">${esc(nombre)}</button>
         <div class="dash-sub">${ic('map','ic-xs')}${esc(latest.provincia||'—')}${latest.nip?' · NIP '+esc(latest.nip):''}</div></td>
-      <td>${estHtml}</td>
-      <td>${tA?`<span class="score-pill ${pillClass(tA)}">${miniBar(tA)} ${tA}</span>`:'<span class="meta">—</span>'}</td>
-      <td>${hA?`<span class="score-pill ${pillClass(hA)}">${miniBar(hA)} ${hA}</span>`:'<span class="meta">—</span>'}</td>
-      <td>${faseObj?`<span class="fase-badge" data-tone="${FASE_TONO[faseObj.id]||'slate'}">${esc(faseObj.label)}</span>`:'<span class="meta">—</span>'}</td>
-      <td>${riesgoHtml(riesgo, true)}</td>
-      <td class="num-cell">${sessions.length}</td>
-      <td class="meta">${esc(formatFecha(latest.fecha))}</td>
+      <td data-label="Estado">${estHtml}</td>
+      <td data-label="Técnica">${tA?`<span class="score-pill ${pillClass(tA)}">${miniBar(tA)} ${tA}</span>`:'<span class="meta">—</span>'}</td>
+      <td data-label="Hábitos">${hA?`<span class="score-pill ${pillClass(hA)}">${miniBar(hA)} ${hA}</span>`:'<span class="meta">—</span>'}</td>
+      <td data-label="Fase">${faseObj?`<span class="fase-badge" data-tone="${FASE_TONO[faseObj.id]||'slate'}">${esc(faseObj.label)}</span>`:'<span class="meta">—</span>'}</td>
+      <td data-label="Atención">${riesgoHtml(riesgo, true)}</td>
+      <td data-label="Sesiones" class="num-cell">${sessions.length}</td>
+      <td data-label="Última sesión" class="meta">${esc(formatFecha(latest.fecha))}</td>
     </tr>`;
   }).join('');
 }
