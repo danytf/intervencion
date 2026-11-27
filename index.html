@@ -2122,12 +2122,12 @@ const AYUDA_GENERAL = {
   secciones: [
     { titulo: 'Primeros pasos', texto: 'Una sesión sigue seis pasos, en este orden: Captador/a → Evaluación → Lectura → Acompañamiento → Decisión → Equipo. «Siguiente», al final de cada pantalla, te lleva al paso siguiente. El punto de cada pestaña de la barra inferior indica cómo va esa parte.' },
     { titulo: 'Guardar y borradores', texto: '«Guardar» añade la sesión al historial; si la sesión ya estaba guardada, el botón dice «Actualizar». Arriba verás «Guardado» o «Sin guardar». Mientras escribes se guarda un borrador en este dispositivo: si cierras sin guardar, al volver te ofrece recuperarlo. «Descartar cambios sin guardar» está en el menú «Más acciones».' },
-    { titulo: 'Dónde están tus datos', texto: 'Todo se guarda solo en este navegador, en este dispositivo. No se envía a ningún servidor ni se sincroniza con otros dispositivos. Si borras los datos del navegador o cambias de móvil, se pierden: haz copias de seguridad.' },
+    { titulo: 'Dónde están tus datos', texto: 'Todo se guarda solo en este navegador, en este dispositivo. No se envía a ningún servidor ni se sincroniza con otros dispositivos. Si borras los datos del navegador o cambias de móvil, se pierden: haz copias de seguridad. En iPhone, úsala instalada en la pantalla de inicio (ver «Instalar en el móvil»).' },
     { titulo: 'Copia de seguridad', texto: 'En «Más acciones › Copia de seguridad». Exportar descarga un archivo .json con todas las sesiones guardadas, con nombres, NIP, observaciones, lecturas y decisiones: guárdalo en un lugar seguro. Incluye tus plantillas propias; no incluye los cambios sin guardar. Al importar, las plantillas propias de la copia se añaden a las tuyas sin sustituirlas.' },
     { titulo: 'Restaurar una copia', texto: 'Elige o arrastra el archivo .json. Con «Combinar con las sesiones que ya tienes» marcada, se añaden sin duplicar. Si la desmarcas, las sesiones del archivo sustituyen a las que tienes. Un archivo dañado, de otro formato o de más de 5 MB no se importa y tus sesiones no se tocan. Cada texto admite hasta 10.000 caracteres.' },
     { titulo: 'Informe de la sesión (PDF)', texto: 'En «Más acciones › Informe de la sesión (PDF)». Si hay cambios sin guardar, cada página lleva la marca «Borrador». Es de uso interno: contiene datos personales y valoraciones, compártelo solo con quien lo necesite (RP/RE). La primera vez necesita conexión a internet para preparar el generador.' },
     { titulo: 'Recursos y plantillas', texto: 'En «Más acciones › Recursos»: la biblioteca de creencias con su intervención y las plantillas por fase. Puedes guardar tus propios textos como plantillas; también entran en la copia de seguridad.' },
-    { titulo: 'Instalar en el móvil', texto: 'En iPhone: Safari › Compartir › «Añadir a pantalla de inicio». Se abre como una app, pero necesita conexión para abrirse; tus datos siguen siendo los de este dispositivo.' },
+    { titulo: 'Instalar en el móvil', texto: 'En iPhone: Safari › Compartir › «Añadir a pantalla de inicio», antes de empezar a usarla. Se abre como una app y necesita conexión para abrirse. Importante: la app instalada guarda sus datos aparte de Safari. Si ya tienes sesiones en Safari, exporta una copia de seguridad allí e impórtala en la app instalada. Usada solo desde Safari, el iPhone puede borrar los datos si pasan 7 días sin abrirla.' },
     { titulo: 'Glosario', texto: 'NIP: identificador Wesser del captador/a; agrupa sus sesiones. RE/RP: responsable de equipo / de zona. F1–F6: fases de integración (Día 1–5, 6–12, 13–25, 26–45, 46–90 y más de 90). Índice de atención: número de 0 a 100 que orienta, no predice una baja. Seguimiento: normal, reforzado o prioritario, a partir del Día 46, dentro de la tarjeta de atención. Foco: la variable de la evaluación en la que se centra la intervención.' },
   ],
   siguiente: null,
@@ -3209,6 +3209,15 @@ function actualizarModoSesion() {
 }
 
 // Guardar: actualiza la sesión que se está editando o añade una sesión nueva; nunca duplica sin avisar
+// Pide al navegador que no borre los datos por falta de espacio o inactividad; si no lo concede, no cambia nada
+let _persistenciaPedida = false;
+function pedirPersistencia() {
+  if (_persistenciaPedida) return;
+  _persistenciaPedida = true;
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) return navigator.storage.persist(); }).catch(() => {});
+  } catch (e) {}
+}
 function guardarFicha() {
   const data=recopilarDatos();
   data.captador = (data.captador||'').trim().slice(0,100);
@@ -3269,6 +3278,7 @@ function guardarFicha() {
   if (!salvarFichas(fichas)) return;   // sin guardar: no se confirma nada y el formulario conserva lo escrito
   AppState.lastLoadedId = data._id;
   marcarGuardado(msg);
+  pedirPersistencia();
   if (avisoLectura) toast(avisoLectura, {tono:'warn', ms:6000});
   actualizarModoSesion();
   renderDiagnostico();
@@ -7745,25 +7755,38 @@ document.addEventListener('keydown', function(e) {
     mostrarBanner();
   });
 
+  // iPhone/iPad en Safari sin instalar: no hay aviso del sistema y los datos pueden borrarse tras 7 días sin abrirla
+  const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const instalada = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (esIOS && !instalada) {
+    let descartado = 0;
+    try { descartado = parseInt(localStorage.getItem('wesser_pwa_dismissed') || '0'); } catch (ex) {}
+    if (!(descartado && Date.now() - descartado < 7*24*60*60*1000)) setTimeout(() => mostrarBanner(true), 1500);
+  }
+
   window.addEventListener('appinstalled', () => {
     ocultarBanner();
     _prompt = null;
     toast('Wesser instalada en tu dispositivo');
   });
 
-  function mostrarBanner() {
+  function mostrarBanner(ios) {
     if (document.getElementById('pwa-banner')) return;
     const b = document.createElement('div');
     b.id = 'pwa-banner';
     b.className = 'pwa-banner';
     b.setAttribute('role', 'dialog');
     b.setAttribute('aria-label', 'Instalar la app');
-    b.innerHTML = '<span class="tile" data-tone="brand">' + ic('download') + '</span>'
+    b.innerHTML = ios
+      ? '<span class="tile" data-tone="brand">' + ic('download') + '</span>'
+        + '<div class="pwa-banner-text"><div class="pwa-banner-title">Instálala antes de empezar</div><div class="pwa-banner-sub">Compartir › «Añadir a pantalla de inicio». En Safari, el iPhone puede borrar los datos tras 7 días sin abrirla.</div></div>'
+        + '<button type="button" class="btn btn-quiet btn-sm" id="pwa-no" style="min-height:44px">Entendido</button>'
+      : '<span class="tile" data-tone="brand">' + ic('download') + '</span>'
       + '<div class="pwa-banner-text"><div class="pwa-banner-title">Instalar Wesser</div><div class="pwa-banner-sub">Añádela a la pantalla de inicio</div></div>'
       + '<button type="button" class="btn btn-quiet btn-sm" id="pwa-no">Ahora no</button>'
       + '<button type="button" class="btn btn-primary btn-sm" id="pwa-ok" style="min-height:44px">Instalar</button>';
     document.body.appendChild(b);
-    document.getElementById('pwa-ok').onclick = async () => {
+    if (!ios) document.getElementById('pwa-ok').onclick = async () => {
       if (!_prompt) return;
       _prompt.prompt();
       await _prompt.userChoice;
