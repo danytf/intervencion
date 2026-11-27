@@ -1513,7 +1513,7 @@ textarea.input,.field textarea,.intervencion-row textarea{overflow-y:hidden;}
         <p class="meta" id="jsonExportAlcance" style="margin-top:4px"></p>
         <p class="desc" style="margin-top:12px">Un archivo .json con todas las sesiones guardadas en este dispositivo, para restaurar tus datos o pasarlos a otro dispositivo. Es una copia de seguridad, no un documento para compartir.</p>
         <div class="notice" style="margin-top:12px"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><div>Incluye nombres, NIP, observaciones, lecturas y decisiones: <strong>guárdala en un lugar seguro</strong>.</div></div>
-        <p class="meta" style="margin-top:10px">No incluye los cambios sin guardar ni tus plantillas propias.</p>
+        <p class="meta" style="margin-top:10px">Incluye tus plantillas propias. No incluye los cambios sin guardar.</p>
         <div class="notice" data-tone="warn" id="jsonExportPendiente" hidden style="margin-top:10px"><svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg><div><strong>Ahora hay cambios sin guardar</strong> en el formulario: no estarán en la copia. Guárdalos antes si quieres incluirlos.</div></div>
         <button type="button" class="btn btn-primary btn-block" style="margin-top:20px" onclick="exportarJSON()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span id="jsonExportBtnLb">Descargar copia de seguridad</span></button>
       </div>
@@ -2124,10 +2124,10 @@ const AYUDA_GENERAL = {
     { titulo: 'Primeros pasos', texto: 'Una sesión sigue seis pasos, en este orden: Captador/a → Evaluación → Lectura → Acompañamiento → Decisión → Equipo. «Siguiente», al final de cada pantalla, te lleva al paso siguiente. El punto de cada pestaña de la barra inferior indica cómo va esa parte.' },
     { titulo: 'Guardar y borradores', texto: '«Guardar» añade la sesión al historial; si la sesión ya estaba guardada, el botón dice «Actualizar». Arriba verás «Guardado» o «Sin guardar». Mientras escribes se guarda un borrador en este dispositivo: si cierras sin guardar, al volver te ofrece recuperarlo. «Descartar cambios sin guardar» está en el menú «Más acciones».' },
     { titulo: 'Dónde están tus datos', texto: 'Todo se guarda solo en este navegador, en este dispositivo. No se envía a ningún servidor ni se sincroniza con otros dispositivos. Si borras los datos del navegador o cambias de móvil, se pierden: haz copias de seguridad.' },
-    { titulo: 'Copia de seguridad', texto: 'En «Más acciones › Copia de seguridad». Exportar descarga un archivo .json con todas las sesiones guardadas, con nombres, NIP, observaciones, lecturas y decisiones: guárdalo en un lugar seguro. No incluye los cambios sin guardar ni tus plantillas propias.' },
+    { titulo: 'Copia de seguridad', texto: 'En «Más acciones › Copia de seguridad». Exportar descarga un archivo .json con todas las sesiones guardadas, con nombres, NIP, observaciones, lecturas y decisiones: guárdalo en un lugar seguro. Incluye tus plantillas propias; no incluye los cambios sin guardar. Al importar, las plantillas propias de la copia se añaden a las tuyas sin sustituirlas.' },
     { titulo: 'Restaurar una copia', texto: 'Elige o arrastra el archivo .json. Con «Combinar con las sesiones que ya tienes» marcada, se añaden sin duplicar. Si la desmarcas, las sesiones del archivo sustituyen a las que tienes. Un archivo dañado, de otro formato o de más de 5 MB no se importa y tus sesiones no se tocan. Cada texto admite hasta 10.000 caracteres.' },
     { titulo: 'Informe de la sesión (PDF)', texto: 'En «Más acciones › Informe de la sesión (PDF)». Si hay cambios sin guardar, cada página lleva la marca «Borrador». Es de uso interno: contiene datos personales y valoraciones, compártelo solo con quien lo necesite (RP/RE). La primera vez necesita conexión a internet para preparar el generador.' },
-    { titulo: 'Recursos y plantillas', texto: 'En «Más acciones › Recursos»: la biblioteca de creencias con su intervención y las plantillas por fase. Puedes guardar tus propios textos como plantillas; las propias no entran en la copia de seguridad.' },
+    { titulo: 'Recursos y plantillas', texto: 'En «Más acciones › Recursos»: la biblioteca de creencias con su intervención y las plantillas por fase. Puedes guardar tus propios textos como plantillas; también entran en la copia de seguridad.' },
     { titulo: 'Instalar en el móvil', texto: 'En iPhone: Safari › Compartir › «Añadir a pantalla de inicio». Se abre como una app, pero necesita conexión para abrirse; tus datos siguen siendo los de este dispositivo.' },
     { titulo: 'Glosario', texto: 'NIP: identificador Wesser del captador/a; agrupa sus sesiones. RE/RP: responsable de equipo / de zona. F1–F6: fases de integración (Día 1–5, 6–12, 13–25, 26–45, 46–90 y más de 90). Índice de atención: número de 0 a 100 que orienta, no predice una baja. Semáforo: nivel de seguimiento a partir del Día 46. Foco: la variable de la evaluación en la que se centra la intervención.' },
   ],
@@ -5705,7 +5705,9 @@ function abrirJsonModal() {
   const sesTxt = fichas.length + (fichas.length === 1 ? ' sesión' : ' sesiones');
   if (el) el.textContent = sesTxt;
   const alc = document.getElementById('jsonExportAlcance');
-  if (alc) alc.textContent = fichas.length ? 'de ' + nCap + (nCap === 1 ? ' captador/a' : ' captadores/as') + ' · todas las guardadas en este dispositivo' : 'No hay sesiones guardadas';
+  const propias = cargarPlantillasPropias() || [];
+  const nPropTxt = propias.length ? ' · ' + propias.length + (propias.length === 1 ? ' plantilla propia' : ' plantillas propias') : '';
+  if (alc) alc.textContent = (fichas.length ? 'de ' + nCap + (nCap === 1 ? ' captador/a' : ' captadores/as') + ' · todas las guardadas en este dispositivo' : 'No hay sesiones guardadas') + nPropTxt;
   const pend = document.getElementById('jsonExportPendiente');
   if (pend) pend.hidden = !_hasUnsavedChanges;
   const lb = document.getElementById('jsonExportBtnLb');
@@ -5730,12 +5732,16 @@ function switchJsonTab(tab) {
 
 function exportarJSON() {
   const fichas = cargarFichas();
-  if (!fichas.length) { toast('No hay sesiones guardadas para exportar. Guarda una sesión primero.', {tono:'warn', ms:4000}); return; }
+  // Las plantillas propias viajan en la copia; si no se pueden leer, se avisa antes de descargar sin ellas
+  const propias = cargarPlantillasPropias(true);
+  if (!fichas.length && !(propias && propias.length)) { toast('No hay sesiones guardadas para exportar. Guarda una sesión primero.', {tono:'warn', ms:4000}); return; }
+  if (!propias && !confirm('No se han podido leer tus plantillas propias: la copia se descargará solo con las sesiones.\n\n¿Descargar la copia igualmente?')) return;
   const nLargas = fichas.filter(f => textosDemasiadoLargos(f).length).length;
   if (nLargas && !confirm((nLargas === 1 ? '1 sesión tiene' : nLargas + ' sesiones tienen') + ' algún texto de más de ' + MAX_TEXTO.toLocaleString('es-ES') +
       ' caracteres. La copia se descargará completa, pero ' + (nLargas === 1 ? 'esa sesión no se podrá importar' : 'esas sesiones no se podrán importar') +
       ' hasta acortar el texto.\n\n¿Descargar la copia igualmente?')) return;
   const payload = { version: SCHEMA_VERSION, exportedAt: new Date().toISOString(), fichas };
+  if (propias && propias.length) payload.plantillasPropias = propias;
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -5745,7 +5751,8 @@ function exportarJSON() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);   // revocar al instante puede cancelar la descarga en algunos navegadores
-  toast('Copia de seguridad descargada: ' + fichas.length + (fichas.length === 1 ? ' sesión' : ' sesiones'));
+  toast('Copia de seguridad descargada: ' + fichas.length + (fichas.length === 1 ? ' sesión' : ' sesiones') +
+    (propias && propias.length ? ' y ' + propias.length + (propias.length === 1 ? ' plantilla propia' : ' plantillas propias') : ''));
   cerrarJsonModal();
 }
 
@@ -5912,6 +5919,44 @@ function compararConLocal(local, imp) {
   return ti > tl ? 'posterior' : 'anterior';
 }
 
+// Plantillas propias de una copia: se validan enteras en memoria y se añaden a las de este dispositivo (nunca las sustituyen)
+function prepararPlantillasImportadas(data) {
+  if (!esObjeto(data) || data.plantillasPropias === undefined) return null;
+  if (!Array.isArray(data.plantillasPropias)) return { nuevas: [], rechazadas: 1, repetidas: 0 };
+  const actuales = cargarPlantillasPropias(true);
+  if (!actuales) return { nuevas: [], rechazadas: 0, repetidas: 0, sinLeer: true };
+  const clave = x => x.label + '\u0000' + x.texto;
+  const vistas = new Set(actuales.map(clave));
+  const ids = new Set(actuales.map(x => x._id));
+  const nuevas = [];
+  let rechazadas = 0, repetidas = 0;
+  data.plantillasPropias.forEach(x => {
+    const label = esObjeto(x) ? (x.label === undefined ? 'Mi plantilla' : x.label) : null;
+    if (!esObjeto(x) || typeof x.texto !== 'string' || !x.texto.trim() || x.texto.length > MAX_TEXTO ||
+        typeof label !== 'string' || label.length > MAX_TEXTO) { rechazadas++; return; }
+    const p = { _id: normalizarId(x._id), label: label, texto: x.texto };
+    if (vistas.has(clave(p))) { repetidas++; return; }
+    if (p._id === null || ids.has(p._id)) { do { p._id = getNuevaPlantillaId(); } while (ids.has(p._id)); }
+    vistas.add(clave(p)); ids.add(p._id); nuevas.push(p);
+  });
+  return { nuevas, rechazadas, repetidas, actuales };
+}
+// Guarda las plantillas preparadas y devuelve el texto para el resultado ('' si la copia no traía plantillas)
+function aplicarPlantillasImportadas(prep) {
+  if (!prep) return '';
+  const pl = n => n + (n === 1 ? ' plantilla propia' : ' plantillas propias');
+  if (prep.sinLeer) return ' Las plantillas propias de la copia no se han importado: no se han podido leer las de este dispositivo.';
+  let txt = '';
+  if (prep.nuevas.length) {
+    if (salvarPlantillasPropias(prep.actuales.concat(prep.nuevas))) {
+      txt = ' ' + pl(prep.nuevas.length) + (prep.nuevas.length === 1 ? ' añadida.' : ' añadidas.');
+      try { renderCats(); filtrarPlantillas(); } catch (e) {}
+    } else txt = ' Las plantillas propias de la copia no se han podido guardar.';
+  }
+  if (prep.repetidas) txt += ' ' + pl(prep.repetidas) + (prep.repetidas === 1 ? ' ya existía.' : ' ya existían.');
+  if (prep.rechazadas) txt += ' ' + pl(prep.rechazadas) + (prep.rechazadas === 1 ? ' no válida, no importada.' : ' no válidas, no importadas.');
+  return txt;
+}
 function importarJSON(input) {
   const file = input.files[0];
   if (!file) return;
@@ -5947,6 +5992,7 @@ function importarJSON(input) {
         return;
       }
       const avisoVersion = version < SCHEMA_VERSION ? ' Copia de una versión anterior de la app: los datos que entonces no existían quedan vacíos.' : '';
+      const prepPlantillas = prepararPlantillasImportadas(data);
       const merge = document.getElementById('jsonMerge')?.checked;
       let existentes = merge ? cargarFichas().slice() : [];   // copia: hasta confirmar no se toca la caché
       const existingIds = new Set(existentes.map(f => f._id));
@@ -6009,6 +6055,14 @@ function importarJSON(input) {
           ' está abierta en el formulario. Para aplicarla, sal de esa sesión sin guardar (Nueva sesión o cargar otra) y vuelve a importar el archivo; si guardas tus cambios, se conservará tu versión' : '');
       // Sin nada nuevo ni ninguna posible actualización no se escribe nada
       if (added === 0 && !actualizables.length) {
+        if (prepPlantillas && (prepPlantillas.nuevas.length || prepPlantillas.repetidas || prepPlantillas.rechazadas || prepPlantillas.sinLeer)) {
+          const txtPl = aplicarPlantillasImportadas(prepPlantillas);
+          resultEl.className = 'json-import-result' + (prepPlantillas.nuevas.length ? ' ok' : '');
+          resultEl.textContent = 'Ninguna sesión nueva' + (yaExistian ? ' (' + conservadasTxt.slice(2) + ')' : '') + motivosTxt + '.' + txtPl;
+          anunciar(resultEl.textContent);
+          input.value = '';
+          return;
+        }
         sinCambios(rechazadas && !yaExistian ? 'No se ha importado nada: el archivo no tiene ninguna sesión válida' + motivosTxt + '.'
           : yaExistian ? 'No se ha importado nada: ' + conservadasTxt.slice(2) + motivosTxt + '.'
           : 'No se ha importado nada: el archivo no contiene sesiones.');
@@ -6077,7 +6131,8 @@ function importarJSON(input) {
         (actualizadas ? (added ? ', ' + actualizadas : fichasTxt(actualizadas)) + (actualizadas === 1 ? ' actualizada' : ' actualizadas') + ' con la versión del archivo' : '') +
         (noActualizadas ? ', ' + noActualizadas + (noActualizadas === 1 ? ' con una versión más reciente en el archivo que has decidido no aplicar' : ' con versiones más recientes en el archivo que has decidido no aplicar') : '') +
         conservadasTxt +
-        (idsSustituidos ? ', ' + idsSustituidos + ' con identificador no válido (se ha sustituido)' : '') + motivosTxt + '.' + ignoradosTxt + avisoVersion;
+        (idsSustituidos ? ', ' + idsSustituidos + ' con identificador no válido (se ha sustituido)' : '') + motivosTxt + '.' + ignoradosTxt + avisoVersion +
+        aplicarPlantillasImportadas(prepPlantillas);
       anunciar(resultEl.textContent);
       input.value = '';
     } catch(err) {
